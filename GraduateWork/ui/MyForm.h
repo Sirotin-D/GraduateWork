@@ -1092,7 +1092,6 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	chrono::duration <double> duration = end - start;
 
 	double runtime = duration.count();
-//	runtime = 6.8944213;
 
 	if (ExactSol) {
 		String^ mess = L"Норма невязки меньше параметра BETHA\n Считается, что найдено точное решение разностной схемы";
@@ -1241,7 +1240,6 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 
 	double slaeAccuracySolution = getSLAEAccuracySolution(Disc_max, h, k, n, m);
 
-	parallelruntime = 2.651236;
 	// Out 
 
 	label21->Visible = true;
@@ -1263,7 +1261,7 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 //	label29->Text = Convert::ToString(slaeAccuracySolution);
 	label29->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
 
-//	CreateChartDataGridView(dataGridView2, V, n, m, a, c, h, k);
+	CreateChartDataGridView(dataGridView2, V, n, m, a, c, h, k);
 
 	parallelPlotTitle = L"График численного решения для параллельного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
