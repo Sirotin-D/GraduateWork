@@ -15,7 +15,7 @@ for line in open('out_parallel.txt', 'r'):
 fig = plt.figure()
 ax = fig.gca(projection='3d')
 ax.plot_trisurf(x, y, z, cmap=cm.jet, linewidth=0.2)
-plt.title("График численного решения для параллельного алгоритма")
+plt.title("График численного решения для параллельного алгоритма\n        Cетка (200, 200)")
 plt.xlabel("x")
 plt.ylabel("y")
 plt.show()

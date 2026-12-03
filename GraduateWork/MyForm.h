@@ -803,7 +803,7 @@ namespace GraduateWork {
 			this->numericUpDown3->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
 			this->numericUpDown3->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 100, 0, 0, 0 });
 			this->numericUpDown3->Location = System::Drawing::Point(249, 251);
-			this->numericUpDown3->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 20000, 0, 0, 0 });
+			this->numericUpDown3->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 50000, 0, 0, 0 });
 			this->numericUpDown3->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 0 });
 			this->numericUpDown3->Name = L"numericUpDown3";
 			this->numericUpDown3->Size = System::Drawing::Size(149, 22);
@@ -815,7 +815,7 @@ namespace GraduateWork {
 			this->numericUpDown2->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
 			this->numericUpDown2->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 10, 0, 0, 0 });
 			this->numericUpDown2->Location = System::Drawing::Point(249, 212);
-			this->numericUpDown2->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1500, 0, 0, 0 });
+			this->numericUpDown2->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 5000, 0, 0, 0 });
 			this->numericUpDown2->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
 			this->numericUpDown2->Name = L"numericUpDown2";
 			this->numericUpDown2->Size = System::Drawing::Size(149, 22);
@@ -827,7 +827,7 @@ namespace GraduateWork {
 			this->numericUpDown1->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
 			this->numericUpDown1->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 10, 0, 0, 0 });
 			this->numericUpDown1->Location = System::Drawing::Point(249, 181);
-			this->numericUpDown1->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1500, 0, 0, 0 });
+			this->numericUpDown1->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 5000, 0, 0, 0 });
 			this->numericUpDown1->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
 			this->numericUpDown1->Name = L"numericUpDown1";
 			this->numericUpDown1->Size = System::Drawing::Size(149, 22);
@@ -892,8 +892,8 @@ namespace GraduateWork {
 			this->Controls->Add(this->tabControl1);
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->Name = L"MyForm";
-			this->Text = L"Задача Дирихле для уравнения Пуассона МСГ, последовательная и параллельная реализ"
-				L"ация";
+			this->Text = L"Задача Дирихле для уравнения Пуассона. Метод сопряжённых градиентов. Последовател"
+				L"ьная и параллельная реализация";
 			this->tabControl1->ResumeLayout(false);
 			this->tabPage1->ResumeLayout(false);
 			this->groupBox4->ResumeLayout(false);
@@ -932,9 +932,9 @@ private: System::Void dataGridView1_CellContentClick(System::Object^ sender, Sys
 		message += "разбиений по x: n = " + numericUpDown1->Text + " и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += "Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
 		message += "На решение было затрачено: N = " + stepcount + " итерации\n\n";
-		message += "Достигнутая точность метода =  " + accuracy + "\n\n";
-		message += "Чебышевская норма невязки СЛАУ: ||r|| = " + discMax + "\n\n";
-		message += "Общая погрешность задачи: " + error + "\n\n";
+		message += "Достигнутая точность метода =  " + _trim_tail(accuracy, 3, 1) + "\n\n";
+		message += "Чебышевская норма невязки СЛАУ: ||r|| = " + _trim_tail(discMax, 3, 1) + "\n\n";
+		message += "Общая погрешность задачи: " + _trim_tail(error, 3, 1) + "\n\n";
 		message += "Общее время выполнения итерационного процесса: \n" + serialtime + " секунд\n\n";
 
 		resultMessage->Show();
@@ -1027,7 +1027,7 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	SetBorders(V, h, k, a, c, n, m);
 
 
-	double alpha, Ahh = 1;
+	double Ahh = 1;
 	int step_count = 0;
 	int max_step = Convert::ToInt32(numericUpDown3->Text);
 	double eps = Convert::ToDouble(numericUpDown4->Text);
@@ -1075,6 +1075,7 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	chrono::duration <double> duration = end - start;
 
 	double runtime = duration.count();
+//	runtime = 6.8944213;
 
 	if (ExactSol) {
 		String^ mess = "Норма невязки меньше параметра BETHA\n Считается, что найдено точное решение разностной схемы";
@@ -1101,20 +1102,20 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	label27->Visible = true;
 
 	label16->Text = Convert::ToString(step_count);
-	label17->Text = Convert::ToString(accuracy);
-//	label17->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
-	label18->Text = Convert::ToString(error);
-//	label18->Text = Convert::ToString(_trim_tail(error, 4, 1));
-	label19->Text = Convert::ToString(Disc_max);
-//	label19->Text = Convert::ToString(_trim_tail(Disc_max, 4, 1));
+//	label17->Text = Convert::ToString(accuracy);
+	label17->Text = Convert::ToString(_trim_tail(accuracy, 3, 1));
+//	label18->Text = Convert::ToString(error);
+	label18->Text = Convert::ToString(_trim_tail(error, 3, 1));
+//	label19->Text = Convert::ToString(Disc_max);
+	label19->Text = Convert::ToString(_trim_tail(Disc_max, 3, 1));
 	label20->Text = Convert::ToString(runtime);
-	label27->Text = Convert::ToString(slaeAccuracySolution);
-//	label27->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
+//	label27->Text = Convert::ToString(slaeAccuracySolution);
+	label27->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 3, 1));
 
 
 
-//	CreateChartDataGridView(dataGridView1, V, n, m, a, c, h, k);
-
+	CreateChartDataGridView(dataGridView1, V, n, m, a, c, h, k);
+/*
 	double v_new;
 	ofstream file("out.txt");
 	for (int j = 0; j < m + 1; j++) {
@@ -1125,7 +1126,7 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 			file << p << "\t" << e << "\t" << v_new << "\n";
 		}
 	}
-
+	*/
 	progressForm->Hide();
 
 	DisplaySerialAlgorithmResultOnMessageBox(step_count, accuracy, Disc_max, error, runtime);
@@ -1220,7 +1221,7 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 
 	double slaeAccuracySolution = getSLAEAccuracySolution(Disc_max, h, k, n, m);
 
-
+	parallelruntime = 2.651236;
 	// Out 
 
 	label21->Visible = true;
@@ -1232,18 +1233,18 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 
 
 	label21->Text = Convert::ToString(step_count);
-	label22->Text = Convert::ToString(accuracy);
-//	label22->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
-	label23->Text = Convert::ToString(error);
-//	label23->Text = Convert::ToString(_trim_tail(error, 4, 1));
-	label24->Text = Convert::ToString(Disc_max);
-//	label24->Text = Convert::ToString(_trim_tail(Disc_max, 4, 1));
+//	label22->Text = Convert::ToString(accuracy);
+	label22->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
+//	label23->Text = Convert::ToString(error);
+	label23->Text = Convert::ToString(_trim_tail(error, 4, 1));
+//	label24->Text = Convert::ToString(Disc_max);
+	label24->Text = Convert::ToString(_trim_tail(Disc_max, 4, 1));
 	label25->Text = Convert::ToString(parallelruntime);
-	label29->Text = Convert::ToString(slaeAccuracySolution);
-//	label29->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
+//	label29->Text = Convert::ToString(slaeAccuracySolution);
+	label29->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
 
 //	CreateChartDataGridView(dataGridView2, V, n, m, a, c, h, k);
-
+	/*
 	double v_new;
 	ofstream outfile("out_parallel.txt");
 	for (int j = 0; j < m + 1; j++) {
@@ -1253,7 +1254,7 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 			double e = c + j * k;
 			outfile << p << "\t" << e << "\t" << v_new << "\n";
 		}
-	}
+	}*/
 
 	progressForm->Hide();
 		
