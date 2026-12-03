@@ -94,10 +94,8 @@ namespace GraduateWork {
 	private: System::Windows::Forms::Label^ label21;
 	private: System::Windows::Forms::GroupBox^ groupBox6;
 	private: System::Windows::Forms::GroupBox^ groupBox5;
-	private: System::Windows::Forms::Button^ button8;
 	private: System::Windows::Forms::Button^ button7;
 	private: System::Windows::Forms::Button^ button6;
-	private: System::Windows::Forms::Button^ button5;
 	private: System::Windows::Forms::Button^ button4;
 	private: System::Windows::Forms::Button^ button3;
 	private: System::Windows::Forms::Label^ label29;
@@ -154,12 +152,10 @@ namespace GraduateWork {
 			this->label6 = (gcnew System::Windows::Forms::Label());
 			this->panel1 = (gcnew System::Windows::Forms::Panel());
 			this->groupBox6 = (gcnew System::Windows::Forms::GroupBox());
-			this->button8 = (gcnew System::Windows::Forms::Button());
 			this->button7 = (gcnew System::Windows::Forms::Button());
 			this->button6 = (gcnew System::Windows::Forms::Button());
 			this->button2 = (gcnew System::Windows::Forms::Button());
 			this->groupBox5 = (gcnew System::Windows::Forms::GroupBox());
-			this->button5 = (gcnew System::Windows::Forms::Button());
 			this->button4 = (gcnew System::Windows::Forms::Button());
 			this->button3 = (gcnew System::Windows::Forms::Button());
 			this->button1 = (gcnew System::Windows::Forms::Button());
@@ -626,31 +622,16 @@ namespace GraduateWork {
 			// groupBox6
 			// 
 			this->groupBox6->BackColor = System::Drawing::SystemColors::ActiveCaption;
-			this->groupBox6->Controls->Add(this->button8);
 			this->groupBox6->Controls->Add(this->button7);
 			this->groupBox6->Controls->Add(this->button6);
 			this->groupBox6->Controls->Add(this->button2);
 			this->groupBox6->Font = (gcnew System::Drawing::Font(L"Georgia", 8.5F, System::Drawing::FontStyle::Bold));
 			this->groupBox6->Location = System::Drawing::Point(224, 380);
 			this->groupBox6->Name = L"groupBox6";
-			this->groupBox6->Size = System::Drawing::Size(210, 240);
+			this->groupBox6->Size = System::Drawing::Size(210, 190);
 			this->groupBox6->TabIndex = 13;
 			this->groupBox6->TabStop = false;
 			this->groupBox6->Text = L"Параллельный алгоритм";
-			// 
-			// button8
-			// 
-			this->button8->BackColor = System::Drawing::SystemColors::Menu;
-			this->button8->Enabled = false;
-			this->button8->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button8->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button8->Location = System::Drawing::Point(15, 190);
-			this->button8->Name = L"button8";
-			this->button8->Size = System::Drawing::Size(154, 27);
-			this->button8->TabIndex = 14;
-			this->button8->Text = L"Показать итоги*";
-			this->button8->UseVisualStyleBackColor = false;
-			this->button8->Click += gcnew System::EventHandler(this, &MyForm::button8_Click);
 			// 
 			// button7
 			// 
@@ -696,30 +677,16 @@ namespace GraduateWork {
 			// groupBox5
 			// 
 			this->groupBox5->BackColor = System::Drawing::Color::RosyBrown;
-			this->groupBox5->Controls->Add(this->button5);
 			this->groupBox5->Controls->Add(this->button4);
 			this->groupBox5->Controls->Add(this->button3);
 			this->groupBox5->Controls->Add(this->button1);
 			this->groupBox5->Font = (gcnew System::Drawing::Font(L"Georgia", 8.5F, System::Drawing::FontStyle::Bold));
 			this->groupBox5->Location = System::Drawing::Point(8, 380);
 			this->groupBox5->Name = L"groupBox5";
-			this->groupBox5->Size = System::Drawing::Size(210, 240);
+			this->groupBox5->Size = System::Drawing::Size(210, 190);
 			this->groupBox5->TabIndex = 12;
 			this->groupBox5->TabStop = false;
 			this->groupBox5->Text = L"Последовательный алгроитм";
-			// 
-			// button5
-			// 
-			this->button5->BackColor = System::Drawing::SystemColors::Menu;
-			this->button5->Enabled = false;
-			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button5->Location = System::Drawing::Point(15, 190);
-			this->button5->Name = L"button5";
-			this->button5->Size = System::Drawing::Size(154, 27);
-			this->button5->TabIndex = 13;
-			this->button5->Text = L"Показать итоги*";
-			this->button5->UseVisualStyleBackColor = false;
-			this->button5->Click += gcnew System::EventHandler(this, &MyForm::button5_Click);
 			// 
 			// button4
 			// 
@@ -1008,11 +975,10 @@ private: System::Void dataGridView1_CellContentClick(System::Object^ sender, Sys
 		}
 	}
 
-	private: void enableButtons(System::Windows::Forms::Button^ button1, System::Windows::Forms::Button^ button2, System::Windows::Forms::Button^ button3) {
+	private: void enableButtons(System::Windows::Forms::Button^ button1, System::Windows::Forms::Button^ button2) {
 		if (!button1->Enabled) {
 			button1->Enabled = true;
 			button2->Enabled = true;
-			button3->Enabled = true;
 		}
 	}
 
@@ -1020,7 +986,7 @@ private: System::Void dataGridView1_CellContentClick(System::Object^ sender, Sys
 	
 private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
 	
-	enableButtons(button3, button4, button5);
+	enableButtons(button3, button4);
 	resultMessage->Hide();
 
 
@@ -1151,7 +1117,7 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 
 private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e) {
 
-	enableButtons(button6, button7, button8);
+	enableButtons(button6, button7);
 
 	size_t n = Convert::ToInt32(numericUpDown1->Text);
 	size_t m = Convert::ToInt32(numericUpDown2->Text);
@@ -1280,17 +1246,11 @@ private: System::Void button3_Click(System::Object^ sender, System::EventArgs^ e
 private: System::Void button4_Click(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out.txt", serialPlotTitle);
 }
-private: System::Void button5_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplaySerialAlgorithmResultOnMessageBox(Convert::ToDouble(label16->Text), Convert::ToDouble(label17->Text), Convert::ToDouble(label19->Text), Convert::ToDouble(label18->Text), Convert::ToDouble(label20->Text));
-}
 private: System::Void button6_Click(System::Object^ sender, System::EventArgs^ e) {
 	DisplayParallelAlgorithmResultOnMessageBox(Convert::ToDouble(label21->Text), Convert::ToDouble(label22->Text), Convert::ToDouble(label24->Text), Convert::ToDouble(label23->Text), Convert::ToDouble(label25->Text));
 }
 private: System::Void button7_Click(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out_parallel.txt", parallelPlotTitle);
-}
-private: System::Void button8_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplayParallelAlgorithmResultOnMessageBox(Convert::ToDouble(label21->Text), Convert::ToDouble(label22->Text), Convert::ToDouble(label24->Text), Convert::ToDouble(label23->Text), Convert::ToDouble(label25->Text));
 }
 };
 
