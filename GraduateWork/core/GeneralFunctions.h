@@ -6,7 +6,7 @@
 #include <omp.h>
 #include <cmath>
 #include <limits>
-#define PI 3.141592653589793238462643383279502884197169399375105820974944
+constexpr double PI = 3.141592653589793238462643383279502884197169399375105820974944;
 constexpr auto BETHA = 1e-13;
 
 using namespace std;

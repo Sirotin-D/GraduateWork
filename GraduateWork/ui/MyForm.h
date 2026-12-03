@@ -1066,7 +1066,6 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 			ExactSol = true;
 			break;
 		}
-//		alpha = calcAlpha(H, r, param_x, param_y, A, step_count, Ahh, n, m);
 		double betta = calcBetta(H, r, AH, A, param_x, param_y, Ahh, n, m);
 		H = calcH(H, r, betta, n, m);
 		double alpha = calcAlpha(H, r, AH, param_x, param_y, A, Ahh, n, m);
@@ -1118,14 +1117,10 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	label27->Visible = true;
 
 	label16->Text = Convert::ToString(step_count);
-//	label17->Text = Convert::ToString(accuracy);
 	label17->Text = Convert::ToString(_trim_tail(accuracy, 3, 1));
-//	label18->Text = Convert::ToString(error);
 	label18->Text = Convert::ToString(_trim_tail(error, 3, 1));
-//	label19->Text = Convert::ToString(Disc_max);
 	label19->Text = Convert::ToString(_trim_tail(Disc_max, 3, 1));
 	label20->Text = Convert::ToString(runtime);
-//	label27->Text = Convert::ToString(slaeAccuracySolution);
 	label27->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 3, 1));
 
 
@@ -1251,14 +1246,10 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 
 
 	label21->Text = Convert::ToString(step_count);
-//	label22->Text = Convert::ToString(accuracy);
 	label22->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
-//	label23->Text = Convert::ToString(error);
 	label23->Text = Convert::ToString(_trim_tail(error, 4, 1));
-//	label24->Text = Convert::ToString(Disc_max);
 	label24->Text = Convert::ToString(_trim_tail(Disc_max, 4, 1));
 	label25->Text = Convert::ToString(parallelruntime);
-//	label29->Text = Convert::ToString(slaeAccuracySolution);
 	label29->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
 
 	CreateChartDataGridView(dataGridView2, V, n, m, a, c, h, k);

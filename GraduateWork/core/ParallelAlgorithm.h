@@ -18,7 +18,7 @@ matrix parallelCalcDiscrepancy(matrix& r, const matrix& V, double param_x, doubl
 }
 
 
-matrix parallelCalcAh(matrix& H, matrix& r, double A, double param_x, double param_y, size_t n, size_t m, size_t threads) {
+matrix parallelCalcAh(matrix& H, double A, double param_x, double param_y, size_t n, size_t m, size_t threads) {
 	matrix Ah;
 	Ah.assign(m + 1, vector<double>(n + 1));
 	int i, j;
@@ -63,21 +63,16 @@ double parallelCalcAlpha(matrix& H, matrix& r, double param_x, double param_y, d
 	double temp = 0, betta = 0, alpha = 0;
 	matrix Ah;
 	if (step_count != 0) {
-		Ah = parallelCalcAh(H, r, A, param_x, param_y, n, m, threads);
+		Ah = parallelCalcAh(H, A, param_x, param_y, n, m, threads);
 		temp = parallelCalcAhh(Ah, r, n, m, threads);
-		//	temp = calcAhh(Ah, r); 
 		betta = temp / Ahh;
 	}
 
 	H = parallelCalcH(H, r, betta, n, m, threads);
-	//	H = calcH(H, r, betta);
 	Ahh = 0; temp = 0;
-	Ah = parallelCalcAh(H, r, A, param_x, param_y, n, m, threads);
-	//	Ah = calcAh(H, r, A, param_x, param_y, n, m);
+	Ah = parallelCalcAh(H, A, param_x, param_y, n, m, threads);
 	Ahh = parallelCalcAhh(Ah, H, n, m, threads);
-	//	Ahh = calcAhh(Ah, H);
 	temp = parallelCalcAhh(r, H, n, m, threads);
-	//	temp = calcAhh(r, H);
 	alpha = -temp / Ahh;
 
 	return alpha;

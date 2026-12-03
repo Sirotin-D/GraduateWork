@@ -55,40 +55,6 @@ double calcBetta(matrix& H, matrix& r, matrix& AH, double A, double param_x, dou
 	return temp / Ahh;
 }
 
-/*
-double calcAlpha(matrix& H, matrix& r, double param_x, double param_y, double A, int step_count, double& Ahh, size_t n, size_t m) {
-
-	double temp = 0, betta = 0, alpha = 0;
-	// начало первого пункта
-	matrix Ah;
-	if (step_count != 0) {
-		Ah = calcAh(H, r, A, param_x, param_y, n, m);
-		temp = calcAhh(Ah, r, n, m); // 
-
-		betta = temp / Ahh; // Конец первого пункта
-	}
-
-	//Начало второго пункта
-	H = calcH(H, r, betta, n, m);
-	//Конец второго пункта
-
-
-	//Начало третьего пункта
-	Ahh = 0; temp = 0;
-
-	Ah = calcAh(H, r, A, param_x, param_y, n, m);
-
-	Ahh = calcAhh(Ah, H, n, m);
-
-	temp = calcAhh(r, H, n, m);
-	alpha = -temp / Ahh;
-	//Конец третьего пункта
-
-	return alpha;
-
-}
-*/
-
 double calcAlpha(matrix& H, matrix& r, matrix& Ah, double param_x, double param_y, double A, double& Ahh, size_t n, size_t m) {
 
 	//Третий этап
