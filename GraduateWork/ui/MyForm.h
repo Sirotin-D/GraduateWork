@@ -214,7 +214,6 @@ namespace GraduateWork {
 			this->tabPage1->Size = System::Drawing::Size(1321, 892);
 			this->tabPage1->TabIndex = 0;
 			this->tabPage1->Text = L"Двухмерный случай";
-			this->tabPage1->Click += gcnew System::EventHandler(this, &MyForm::tabPage1_Click);
 			// 
 			// groupBox4
 			// 
@@ -270,7 +269,6 @@ namespace GraduateWork {
 			this->dataGridView1->RowHeadersVisible = false;
 			this->dataGridView1->Size = System::Drawing::Size(840, 270);
 			this->dataGridView1->TabIndex = 0;
-			this->dataGridView1->CellContentClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &MyForm::dataGridView1_CellContentClick);
 			// 
 			// panel2
 			// 
@@ -462,7 +460,6 @@ namespace GraduateWork {
 			this->groupBox1->TabIndex = 3;
 			this->groupBox1->TabStop = false;
 			this->groupBox1->Text = L"Результаты работы последовательного алгоритма";
-			this->groupBox1->Enter += gcnew System::EventHandler(this, &MyForm::groupBox1_Enter);
 			// 
 			// label27
 			// 
@@ -902,13 +899,6 @@ namespace GraduateWork {
 		return msclr::interop::marshal_as<std::string>(PlotLauncher::GeneratedDirectory())
 			+ "\\" + fileName;
 	}
-
-	private: System::Void tabPage1_Click(System::Object^ sender, System::EventArgs^ e) {
-	}
-	private: System::Void groupBox1_Enter(System::Object^ sender, System::EventArgs^ e) {
-	}
-private: System::Void dataGridView1_CellContentClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e) {
-}
 
 	private: void DisplaySerialAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double serialtime) {
 		String^ message = L"Последовательный алгоритм завершил работу\n\n";
