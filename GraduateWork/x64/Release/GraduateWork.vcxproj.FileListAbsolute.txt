@@ -1,5 +1,0 @@
-C:\Users\Дмитрий\source\repos\GraduateWork\GraduateWork\x64\Release\GraduateWork.MyForm.resources
-C:\Users\Дмитрий\source\repos\GraduateWork\GraduateWork\x64\Release\GraduateWork.ResultMessageBox.resources
-C:\Users\Дмитрий\source\repos\GraduateWork\GraduateWork\x64\Release\GraduateWork.vcxproj.GenerateResource.cache
-C:\Users\Дмитрий\source\repos\GraduateWork\GraduateWork\x64\Release\GraduateWork.ProgressForm.resources
-C:\Users\Дмитрий\source\repos\GraduateWork\GraduateWork\x64\Release\GraduateWork.vcxproj.AssemblyReference.cache

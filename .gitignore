@@ -1,0 +1,11 @@
+# Visual Studio IDE cache and local user settings
+.vs/
+*.vcxproj.user
+
+# Build output
+Debug/
+Release/
+x64/
+
+# Python bytecode cache
+__pycache__/

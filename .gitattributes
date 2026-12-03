@@ -1,0 +1,13 @@
+# Normalise line endings on commit: Visual Studio writes CRLF while the
+# repository stores LF. Without this, a file the IDE rewrites comes back
+# as changed from end to end.
+* text=auto
+
+# Only ever opened by Visual Studio on Windows.
+*.sln     text eol=crlf
+*.vcxproj text eol=crlf
+*.filters text eol=crlf
+*.resx    text eol=crlf
+
+# Handed to the Python interpreter, which accepts either.
+*.py      text eol=lf
