@@ -16,7 +16,7 @@ matrix calcDiscreapancy(matrix& r, const matrix& V, double param_x, double param
 }
 
 
-matrix calcAh(matrix& H, double A, double param_x, double param_y, size_t n, size_t m) {
+matrix calcAh(const matrix& H, double A, double param_x, double param_y, size_t n, size_t m) {
 	matrix Ah;
 	Ah.assign(m + 1, vector<double>(n + 1));
 	for (int j = 1; j < m; j++) {
@@ -27,7 +27,7 @@ matrix calcAh(matrix& H, double A, double param_x, double param_y, size_t n, siz
 	return Ah;
 }
 
-double calcAhh(matrix& Ah, matrix& r, size_t n, size_t m) {
+double calcAhh(const matrix& Ah, const matrix& r, size_t n, size_t m) {
 	double temp = 0;
 	for (int j = 1; j < m; j++) {
 		for (int i = 1; i < n; i++) {
@@ -38,7 +38,7 @@ double calcAhh(matrix& Ah, matrix& r, size_t n, size_t m) {
 }
 
 
-matrix calcH(matrix& H, matrix& r, double betta, size_t n, size_t m) {
+matrix calcH(matrix& H, const matrix& r, double betta, size_t n, size_t m) {
 	for (int j = 1; j < m; j++) {
 		for (int i = 1; i < n; i++) {
 			H[j][i] = r[j][i] * (-1) + H[j][i] * betta; // h^(s) = betta * h^(s-1) - r^(s)
@@ -47,7 +47,7 @@ matrix calcH(matrix& H, matrix& r, double betta, size_t n, size_t m) {
 	return  H;
 }
 
-double calcBetta(matrix& H, matrix& r, matrix& AH, double A, double param_x, double param_y, double& Ahh, size_t n, size_t m) {
+double calcBetta(const matrix& H, const matrix& r, matrix& AH, double A, double param_x, double param_y, double& Ahh, size_t n, size_t m) {
 
 
 	AH = calcAh(H, A, param_x, param_y, n, m);
@@ -55,41 +55,7 @@ double calcBetta(matrix& H, matrix& r, matrix& AH, double A, double param_x, dou
 	return temp / Ahh;
 }
 
-/*
-double calcAlpha(matrix& H, matrix& r, double param_x, double param_y, double A, int step_count, double& Ahh, size_t n, size_t m) {
-
-	double temp = 0, betta = 0, alpha = 0;
-	// начало первого пункта
-	matrix Ah;
-	if (step_count != 0) {
-		Ah = calcAh(H, r, A, param_x, param_y, n, m);
-		temp = calcAhh(Ah, r, n, m); // 
-
-		betta = temp / Ahh; // Конец первого пункта
-	}
-
-	//Начало второго пункта
-	H = calcH(H, r, betta, n, m);
-	//Конец второго пункта
-
-
-	//Начало третьего пункта
-	Ahh = 0; temp = 0;
-
-	Ah = calcAh(H, r, A, param_x, param_y, n, m);
-
-	Ahh = calcAhh(Ah, H, n, m);
-
-	temp = calcAhh(r, H, n, m);
-	alpha = -temp / Ahh;
-	//Конец третьего пункта
-
-	return alpha;
-
-}
-*/
-
-double calcAlpha(matrix& H, matrix& r, matrix& Ah, double param_x, double param_y, double A, double& Ahh, size_t n, size_t m) {
+double calcAlpha(const matrix& H, const matrix& r, matrix& Ah, double param_x, double param_y, double A, double& Ahh, size_t n, size_t m) {
 
 	//Третий этап
 	Ahh = 0;

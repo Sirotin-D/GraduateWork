@@ -35,6 +35,7 @@ namespace GraduateWork {
 			}
 		}
 	public: System::Windows::Forms::ProgressBar^ progressBar1;
+	private: System::Windows::Forms::Label^ statusLabel;
 	protected:
 
 	private:
@@ -50,7 +51,9 @@ namespace GraduateWork {
 		/// </summary>
 		void InitializeComponent(void)
 		{
+			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(ProgressForm::typeid));
 			this->progressBar1 = (gcnew System::Windows::Forms::ProgressBar());
+			this->statusLabel = (gcnew System::Windows::Forms::Label());
 			this->SuspendLayout();
 			// 
 			// progressBar1
@@ -59,8 +62,15 @@ namespace GraduateWork {
 			this->progressBar1->Maximum = 20000;
 			this->progressBar1->Name = L"progressBar1";
 			this->progressBar1->Size = System::Drawing::Size(450, 25);
-			this->progressBar1->Step = 5;
 			this->progressBar1->TabIndex = 0;
+			// 
+			// statusLabel
+			// 
+			this->statusLabel->Location = System::Drawing::Point(60, 62);
+			this->statusLabel->Name = L"statusLabel";
+			this->statusLabel->Size = System::Drawing::Size(450, 18);
+			this->statusLabel->TabIndex = 1;
+			this->statusLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			// 
 			// ProgressForm
 			// 
@@ -68,14 +78,20 @@ namespace GraduateWork {
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
 			this->ClientSize = System::Drawing::Size(584, 95);
 			this->ControlBox = false;
+			this->Controls->Add(this->statusLabel);
 			this->Controls->Add(this->progressBar1);
+			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->Name = L"ProgressForm";
-			this->ShowIcon = false;
+			this->ShowIcon = true;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"Прогресс алгоритма";
 			this->ResumeLayout(false);
 
 		}
 #pragma endregion
+	public: void SetStatus(System::String^ text) {
+		statusLabel->Text = text;
+		statusLabel->Update();
+	}
 	};
 }

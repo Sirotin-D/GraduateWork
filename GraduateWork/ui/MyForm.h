@@ -1,11 +1,11 @@
 ﻿#pragma once
-#include "ParallelAlgorithm.h"
-#include "SerialAlgorithm.h"
+#include "Solver.h"
 #include "ResultMessageBox.h"
 #include "ProgressForm.h"
 #include "PlotLauncher.h"
+#include "FormProgressSink.h"
+#include "SolutionGridView.h"
 #include <string>
-#include <chrono>
 #include <msclr/marshal_cppstd.h>
 namespace GraduateWork {
 
@@ -23,14 +23,23 @@ namespace GraduateWork {
 	{
 		ResultMessageBox^ resultMessage = gcnew ResultMessageBox;
 		ProgressForm^ progressForm = gcnew ProgressForm;
-		// Captured when a run writes its data file, so that a plot title always
-		// names the grid the values on screen were actually computed on.
 		String^ serialPlotTitle = String::Empty;
 		String^ parallelPlotTitle = String::Empty;
+		int serialStepCount = 0;
+		double serialAccuracy = 0, serialDiscMax = 0, serialError = 0, serialRuntime = 0;
+		int parallelStepCount = 0;
+		double parallelAccuracy = 0, parallelDiscMax = 0, parallelError = 0, parallelRuntime = 0;
+		SolutionGridView^ serialGrid;
+		SolutionGridView^ parallelGrid;
+		literal int ResultDigits = 4;
+		literal String^ SerialAlgorithmName = L"Последовательный";
+		literal String^ ParallelAlgorithmName = L"Параллельный";
 	public:
 		MyForm(void)
 		{
 			InitializeComponent();
+			serialGrid = gcnew SolutionGridView(dataGridView1);
+			parallelGrid = gcnew SolutionGridView(dataGridView2);
 			//
 			//TODO: добавьте код конструктора
 			//
@@ -47,17 +56,14 @@ namespace GraduateWork {
 				delete components;
 			}
 		}
-	private: System::Windows::Forms::TabControl^ tabControl1;
 	protected:
-	private: System::Windows::Forms::TabPage^ tabPage1;
-	private: System::Windows::Forms::TabPage^ tabPage2;
 	private: System::Windows::Forms::Panel^ panel2;
 	private: System::Windows::Forms::Panel^ panel1;
 	private: System::Windows::Forms::Label^ label1;
 	private: System::Windows::Forms::PictureBox^ pictureBox1;
 	private: System::Windows::Forms::GroupBox^ groupBox1;
-	private: System::Windows::Forms::Button^ button2;
-	private: System::Windows::Forms::Button^ button1;
+	private: System::Windows::Forms::Button^ runParallelButton;
+	private: System::Windows::Forms::Button^ runSerialButton;
 	private: System::Windows::Forms::NumericUpDown^ numericUpDown5;
 	private: System::Windows::Forms::Label^ label5;
 	private: System::Windows::Forms::NumericUpDown^ numericUpDown4;
@@ -94,12 +100,10 @@ namespace GraduateWork {
 	private: System::Windows::Forms::Label^ label21;
 	private: System::Windows::Forms::GroupBox^ groupBox6;
 	private: System::Windows::Forms::GroupBox^ groupBox5;
-	private: System::Windows::Forms::Button^ button8;
-	private: System::Windows::Forms::Button^ button7;
-	private: System::Windows::Forms::Button^ button6;
-	private: System::Windows::Forms::Button^ button5;
-	private: System::Windows::Forms::Button^ button4;
-	private: System::Windows::Forms::Button^ button3;
+	private: System::Windows::Forms::Button^ parallelPlotButton;
+	private: System::Windows::Forms::Button^ parallelSummaryButton;
+	private: System::Windows::Forms::Button^ serialPlotButton;
+	private: System::Windows::Forms::Button^ serialSummaryButton;
 	private: System::Windows::Forms::Label^ label29;
 	private: System::Windows::Forms::Label^ label28;
 	private: System::Windows::Forms::Label^ label27;
@@ -119,8 +123,6 @@ namespace GraduateWork {
 		void InitializeComponent(void)
 		{
 			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(MyForm::typeid));
-			this->tabControl1 = (gcnew System::Windows::Forms::TabControl());
-			this->tabPage1 = (gcnew System::Windows::Forms::TabPage());
 			this->groupBox4 = (gcnew System::Windows::Forms::GroupBox());
 			this->dataGridView2 = (gcnew System::Windows::Forms::DataGridView());
 			this->groupBox3 = (gcnew System::Windows::Forms::GroupBox());
@@ -154,15 +156,13 @@ namespace GraduateWork {
 			this->label6 = (gcnew System::Windows::Forms::Label());
 			this->panel1 = (gcnew System::Windows::Forms::Panel());
 			this->groupBox6 = (gcnew System::Windows::Forms::GroupBox());
-			this->button8 = (gcnew System::Windows::Forms::Button());
-			this->button7 = (gcnew System::Windows::Forms::Button());
-			this->button6 = (gcnew System::Windows::Forms::Button());
-			this->button2 = (gcnew System::Windows::Forms::Button());
+			this->parallelPlotButton = (gcnew System::Windows::Forms::Button());
+			this->parallelSummaryButton = (gcnew System::Windows::Forms::Button());
+			this->runParallelButton = (gcnew System::Windows::Forms::Button());
 			this->groupBox5 = (gcnew System::Windows::Forms::GroupBox());
-			this->button5 = (gcnew System::Windows::Forms::Button());
-			this->button4 = (gcnew System::Windows::Forms::Button());
-			this->button3 = (gcnew System::Windows::Forms::Button());
-			this->button1 = (gcnew System::Windows::Forms::Button());
+			this->serialPlotButton = (gcnew System::Windows::Forms::Button());
+			this->serialSummaryButton = (gcnew System::Windows::Forms::Button());
+			this->runSerialButton = (gcnew System::Windows::Forms::Button());
 			this->pictureBox1 = (gcnew System::Windows::Forms::PictureBox());
 			this->numericUpDown5 = (gcnew System::Windows::Forms::NumericUpDown());
 			this->label5 = (gcnew System::Windows::Forms::Label());
@@ -174,9 +174,6 @@ namespace GraduateWork {
 			this->label3 = (gcnew System::Windows::Forms::Label());
 			this->label2 = (gcnew System::Windows::Forms::Label());
 			this->label1 = (gcnew System::Windows::Forms::Label());
-			this->tabPage2 = (gcnew System::Windows::Forms::TabPage());
-			this->tabControl1->SuspendLayout();
-			this->tabPage1->SuspendLayout();
 			this->groupBox4->SuspendLayout();
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->dataGridView2))->BeginInit();
 			this->groupBox3->SuspendLayout();
@@ -195,31 +192,6 @@ namespace GraduateWork {
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown1))->BeginInit();
 			this->SuspendLayout();
 			// 
-			// tabControl1
-			// 
-			this->tabControl1->Controls->Add(this->tabPage1);
-			this->tabControl1->Controls->Add(this->tabPage2);
-			this->tabControl1->Location = System::Drawing::Point(-5, 1);
-			this->tabControl1->Name = L"tabControl1";
-			this->tabControl1->SelectedIndex = 0;
-			this->tabControl1->Size = System::Drawing::Size(1329, 918);
-			this->tabControl1->TabIndex = 0;
-			// 
-			// tabPage1
-			// 
-			this->tabPage1->BackColor = System::Drawing::SystemColors::Control;
-			this->tabPage1->Controls->Add(this->groupBox4);
-			this->tabPage1->Controls->Add(this->groupBox3);
-			this->tabPage1->Controls->Add(this->panel2);
-			this->tabPage1->Controls->Add(this->panel1);
-			this->tabPage1->Location = System::Drawing::Point(4, 22);
-			this->tabPage1->Name = L"tabPage1";
-			this->tabPage1->Padding = System::Windows::Forms::Padding(3);
-			this->tabPage1->Size = System::Drawing::Size(1321, 892);
-			this->tabPage1->TabIndex = 0;
-			this->tabPage1->Text = L"Двухмерный случай";
-			this->tabPage1->Click += gcnew System::EventHandler(this, &MyForm::tabPage1_Click);
-			// 
 			// groupBox4
 			// 
 			this->groupBox4->BackColor = System::Drawing::SystemColors::ActiveCaption;
@@ -234,14 +206,17 @@ namespace GraduateWork {
 			// 
 			// dataGridView2
 			// 
-			this->dataGridView2->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::AllCells;
-			this->dataGridView2->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::AllCells;
+			this->dataGridView2->AllowUserToAddRows = false;
+			this->dataGridView2->AllowUserToDeleteRows = false;
+			this->dataGridView2->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::None;
+			this->dataGridView2->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::None;
 			this->dataGridView2->BackgroundColor = System::Drawing::SystemColors::ActiveCaption;
 			this->dataGridView2->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
 			this->dataGridView2->ColumnHeadersVisible = false;
 			this->dataGridView2->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9));
 			this->dataGridView2->Location = System::Drawing::Point(13, 21);
 			this->dataGridView2->Name = L"dataGridView2";
+			this->dataGridView2->ReadOnly = true;
 			this->dataGridView2->RowHeadersVisible = false;
 			this->dataGridView2->Size = System::Drawing::Size(840, 270);
 			this->dataGridView2->TabIndex = 1;
@@ -262,8 +237,8 @@ namespace GraduateWork {
 			// 
 			this->dataGridView1->AllowUserToAddRows = false;
 			this->dataGridView1->AllowUserToDeleteRows = false;
-			this->dataGridView1->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::AllCells;
-			this->dataGridView1->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::AllCells;
+			this->dataGridView1->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::None;
+			this->dataGridView1->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::None;
 			this->dataGridView1->BackgroundColor = System::Drawing::Color::RosyBrown;
 			this->dataGridView1->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
 			this->dataGridView1->ColumnHeadersVisible = false;
@@ -274,7 +249,6 @@ namespace GraduateWork {
 			this->dataGridView1->RowHeadersVisible = false;
 			this->dataGridView1->Size = System::Drawing::Size(840, 270);
 			this->dataGridView1->TabIndex = 0;
-			this->dataGridView1->CellContentClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &MyForm::dataGridView1_CellContentClick);
 			// 
 			// panel2
 			// 
@@ -320,7 +294,7 @@ namespace GraduateWork {
 			this->label29->Name = L"label29";
 			this->label29->Size = System::Drawing::Size(193, 24);
 			this->label29->TabIndex = 28;
-			this->label29->Text = L"     ";
+			this->label29->Text = L"";
 			this->label29->Visible = false;
 			// 
 			// label28
@@ -342,7 +316,7 @@ namespace GraduateWork {
 			this->label25->Name = L"label25";
 			this->label25->Size = System::Drawing::Size(193, 24);
 			this->label25->TabIndex = 26;
-			this->label25->Text = L"     ";
+			this->label25->Text = L"";
 			this->label25->Visible = false;
 			// 
 			// label24
@@ -354,7 +328,7 @@ namespace GraduateWork {
 			this->label24->Name = L"label24";
 			this->label24->Size = System::Drawing::Size(193, 24);
 			this->label24->TabIndex = 25;
-			this->label24->Text = L"     ";
+			this->label24->Text = L"";
 			this->label24->Visible = false;
 			// 
 			// label23
@@ -366,7 +340,7 @@ namespace GraduateWork {
 			this->label23->Name = L"label23";
 			this->label23->Size = System::Drawing::Size(193, 24);
 			this->label23->TabIndex = 24;
-			this->label23->Text = L"     ";
+			this->label23->Text = L"";
 			this->label23->Visible = false;
 			// 
 			// label22
@@ -378,7 +352,7 @@ namespace GraduateWork {
 			this->label22->Name = L"label22";
 			this->label22->Size = System::Drawing::Size(193, 24);
 			this->label22->TabIndex = 23;
-			this->label22->Text = L"     ";
+			this->label22->Text = L"";
 			this->label22->Visible = false;
 			// 
 			// label21
@@ -390,7 +364,7 @@ namespace GraduateWork {
 			this->label21->Name = L"label21";
 			this->label21->Size = System::Drawing::Size(193, 24);
 			this->label21->TabIndex = 22;
-			this->label21->Text = L"     ";
+			this->label21->Text = L"";
 			this->label21->Visible = false;
 			// 
 			// label11
@@ -466,7 +440,6 @@ namespace GraduateWork {
 			this->groupBox1->TabIndex = 3;
 			this->groupBox1->TabStop = false;
 			this->groupBox1->Text = L"Результаты работы последовательного алгоритма";
-			this->groupBox1->Enter += gcnew System::EventHandler(this, &MyForm::groupBox1_Enter);
 			// 
 			// label27
 			// 
@@ -477,7 +450,7 @@ namespace GraduateWork {
 			this->label27->Name = L"label27";
 			this->label27->Size = System::Drawing::Size(193, 24);
 			this->label27->TabIndex = 27;
-			this->label27->Text = L"     ";
+			this->label27->Text = L"";
 			this->label27->Visible = false;
 			// 
 			// label26
@@ -499,7 +472,7 @@ namespace GraduateWork {
 			this->label20->Name = L"label20";
 			this->label20->Size = System::Drawing::Size(193, 24);
 			this->label20->TabIndex = 25;
-			this->label20->Text = L"     ";
+			this->label20->Text = L"";
 			this->label20->Visible = false;
 			// 
 			// label19
@@ -511,7 +484,7 @@ namespace GraduateWork {
 			this->label19->Name = L"label19";
 			this->label19->Size = System::Drawing::Size(193, 24);
 			this->label19->TabIndex = 24;
-			this->label19->Text = L"     ";
+			this->label19->Text = L"";
 			this->label19->Visible = false;
 			// 
 			// label18
@@ -523,7 +496,7 @@ namespace GraduateWork {
 			this->label18->Name = L"label18";
 			this->label18->Size = System::Drawing::Size(193, 24);
 			this->label18->TabIndex = 23;
-			this->label18->Text = L"     ";
+			this->label18->Text = L"";
 			this->label18->Visible = false;
 			// 
 			// label17
@@ -535,7 +508,7 @@ namespace GraduateWork {
 			this->label17->Name = L"label17";
 			this->label17->Size = System::Drawing::Size(193, 24);
 			this->label17->TabIndex = 22;
-			this->label17->Text = L"     ";
+			this->label17->Text = L"";
 			this->label17->Visible = false;
 			// 
 			// label16
@@ -547,7 +520,7 @@ namespace GraduateWork {
 			this->label16->Name = L"label16";
 			this->label16->Size = System::Drawing::Size(193, 24);
 			this->label16->TabIndex = 21;
-			this->label16->Text = L"     ";
+			this->label16->Text = L"";
 			this->label16->Visible = false;
 			// 
 			// label10
@@ -626,140 +599,111 @@ namespace GraduateWork {
 			// groupBox6
 			// 
 			this->groupBox6->BackColor = System::Drawing::SystemColors::ActiveCaption;
-			this->groupBox6->Controls->Add(this->button8);
-			this->groupBox6->Controls->Add(this->button7);
-			this->groupBox6->Controls->Add(this->button6);
-			this->groupBox6->Controls->Add(this->button2);
+			this->groupBox6->Controls->Add(this->parallelPlotButton);
+			this->groupBox6->Controls->Add(this->parallelSummaryButton);
+			this->groupBox6->Controls->Add(this->runParallelButton);
 			this->groupBox6->Font = (gcnew System::Drawing::Font(L"Georgia", 8.5F, System::Drawing::FontStyle::Bold));
 			this->groupBox6->Location = System::Drawing::Point(224, 380);
 			this->groupBox6->Name = L"groupBox6";
-			this->groupBox6->Size = System::Drawing::Size(210, 240);
+			this->groupBox6->Size = System::Drawing::Size(210, 190);
 			this->groupBox6->TabIndex = 13;
 			this->groupBox6->TabStop = false;
 			this->groupBox6->Text = L"Параллельный алгоритм";
 			// 
-			// button8
+			// parallelPlotButton
 			// 
-			this->button8->BackColor = System::Drawing::SystemColors::Menu;
-			this->button8->Enabled = false;
-			this->button8->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button8->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button8->Location = System::Drawing::Point(15, 190);
-			this->button8->Name = L"button8";
-			this->button8->Size = System::Drawing::Size(154, 27);
-			this->button8->TabIndex = 14;
-			this->button8->Text = L"Показать итоги*";
-			this->button8->UseVisualStyleBackColor = false;
-			this->button8->Click += gcnew System::EventHandler(this, &MyForm::button8_Click);
+			this->parallelPlotButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->parallelPlotButton->Enabled = false;
+			this->parallelPlotButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->parallelPlotButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->parallelPlotButton->Location = System::Drawing::Point(15, 140);
+			this->parallelPlotButton->Name = L"parallelPlotButton";
+			this->parallelPlotButton->Size = System::Drawing::Size(154, 27);
+			this->parallelPlotButton->TabIndex = 13;
+			this->parallelPlotButton->Text = L"Показать график";
+			this->parallelPlotButton->UseVisualStyleBackColor = false;
+			this->parallelPlotButton->Click += gcnew System::EventHandler(this, &MyForm::parallelPlotButtonClicked);
 			// 
-			// button7
+			// parallelSummaryButton
 			// 
-			this->button7->BackColor = System::Drawing::SystemColors::Menu;
-			this->button7->Enabled = false;
-			this->button7->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button7->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button7->Location = System::Drawing::Point(15, 140);
-			this->button7->Name = L"button7";
-			this->button7->Size = System::Drawing::Size(154, 27);
-			this->button7->TabIndex = 13;
-			this->button7->Text = L"Показать график";
-			this->button7->UseVisualStyleBackColor = false;
-			this->button7->Click += gcnew System::EventHandler(this, &MyForm::button7_Click);
+			this->parallelSummaryButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->parallelSummaryButton->Enabled = false;
+			this->parallelSummaryButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->parallelSummaryButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->parallelSummaryButton->Location = System::Drawing::Point(15, 90);
+			this->parallelSummaryButton->Name = L"parallelSummaryButton";
+			this->parallelSummaryButton->Size = System::Drawing::Size(154, 27);
+			this->parallelSummaryButton->TabIndex = 12;
+			this->parallelSummaryButton->Text = L"Показать итоги";
+			this->parallelSummaryButton->UseVisualStyleBackColor = false;
+			this->parallelSummaryButton->Click += gcnew System::EventHandler(this, &MyForm::parallelSummaryButtonClicked);
 			// 
-			// button6
+			// runParallelButton
 			// 
-			this->button6->BackColor = System::Drawing::SystemColors::Menu;
-			this->button6->Enabled = false;
-			this->button6->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button6->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button6->Location = System::Drawing::Point(15, 90);
-			this->button6->Name = L"button6";
-			this->button6->Size = System::Drawing::Size(154, 27);
-			this->button6->TabIndex = 12;
-			this->button6->Text = L"Показать итоги";
-			this->button6->UseVisualStyleBackColor = false;
-			this->button6->Click += gcnew System::EventHandler(this, &MyForm::button6_Click);
-			// 
-			// button2
-			// 
-			this->button2->BackColor = System::Drawing::SystemColors::ActiveCaption;
-			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button2->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button2->Location = System::Drawing::Point(15, 40);
-			this->button2->Name = L"button2";
-			this->button2->Size = System::Drawing::Size(154, 27);
-			this->button2->TabIndex = 11;
-			this->button2->Text = L"Запустить";
-			this->button2->UseVisualStyleBackColor = false;
-			this->button2->Click += gcnew System::EventHandler(this, &MyForm::button2_Click);
+			this->runParallelButton->BackColor = System::Drawing::SystemColors::ActiveCaption;
+			this->runParallelButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->runParallelButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->runParallelButton->Location = System::Drawing::Point(15, 40);
+			this->runParallelButton->Name = L"runParallelButton";
+			this->runParallelButton->Size = System::Drawing::Size(154, 27);
+			this->runParallelButton->TabIndex = 11;
+			this->runParallelButton->Text = L"Запустить";
+			this->runParallelButton->UseVisualStyleBackColor = false;
+			this->runParallelButton->Click += gcnew System::EventHandler(this, &MyForm::runParallelButtonClicked);
 			// 
 			// groupBox5
 			// 
 			this->groupBox5->BackColor = System::Drawing::Color::RosyBrown;
-			this->groupBox5->Controls->Add(this->button5);
-			this->groupBox5->Controls->Add(this->button4);
-			this->groupBox5->Controls->Add(this->button3);
-			this->groupBox5->Controls->Add(this->button1);
+			this->groupBox5->Controls->Add(this->serialPlotButton);
+			this->groupBox5->Controls->Add(this->serialSummaryButton);
+			this->groupBox5->Controls->Add(this->runSerialButton);
 			this->groupBox5->Font = (gcnew System::Drawing::Font(L"Georgia", 8.5F, System::Drawing::FontStyle::Bold));
 			this->groupBox5->Location = System::Drawing::Point(8, 380);
 			this->groupBox5->Name = L"groupBox5";
-			this->groupBox5->Size = System::Drawing::Size(210, 240);
+			this->groupBox5->Size = System::Drawing::Size(210, 190);
 			this->groupBox5->TabIndex = 12;
 			this->groupBox5->TabStop = false;
-			this->groupBox5->Text = L"Последовательный алгроитм";
+			this->groupBox5->Text = L"Последовательный алгоритм";
 			// 
-			// button5
+			// serialPlotButton
 			// 
-			this->button5->BackColor = System::Drawing::SystemColors::Menu;
-			this->button5->Enabled = false;
-			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button5->Location = System::Drawing::Point(15, 190);
-			this->button5->Name = L"button5";
-			this->button5->Size = System::Drawing::Size(154, 27);
-			this->button5->TabIndex = 13;
-			this->button5->Text = L"Показать итоги*";
-			this->button5->UseVisualStyleBackColor = false;
-			this->button5->Click += gcnew System::EventHandler(this, &MyForm::button5_Click);
+			this->serialPlotButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->serialPlotButton->Enabled = false;
+			this->serialPlotButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->serialPlotButton->Location = System::Drawing::Point(15, 140);
+			this->serialPlotButton->Name = L"serialPlotButton";
+			this->serialPlotButton->Size = System::Drawing::Size(154, 27);
+			this->serialPlotButton->TabIndex = 12;
+			this->serialPlotButton->Text = L"Показать график";
+			this->serialPlotButton->UseVisualStyleBackColor = false;
+			this->serialPlotButton->Click += gcnew System::EventHandler(this, &MyForm::serialPlotButtonClicked);
 			// 
-			// button4
+			// serialSummaryButton
 			// 
-			this->button4->BackColor = System::Drawing::SystemColors::Menu;
-			this->button4->Enabled = false;
-			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button4->Location = System::Drawing::Point(15, 140);
-			this->button4->Name = L"button4";
-			this->button4->Size = System::Drawing::Size(154, 27);
-			this->button4->TabIndex = 12;
-			this->button4->Text = L"Показать график";
-			this->button4->UseVisualStyleBackColor = false;
-			this->button4->Click += gcnew System::EventHandler(this, &MyForm::button4_Click);
+			this->serialSummaryButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->serialSummaryButton->Enabled = false;
+			this->serialSummaryButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->serialSummaryButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->serialSummaryButton->Location = System::Drawing::Point(15, 90);
+			this->serialSummaryButton->Name = L"serialSummaryButton";
+			this->serialSummaryButton->Size = System::Drawing::Size(154, 27);
+			this->serialSummaryButton->TabIndex = 11;
+			this->serialSummaryButton->Text = L"Показать итоги";
+			this->serialSummaryButton->UseVisualStyleBackColor = false;
+			this->serialSummaryButton->Click += gcnew System::EventHandler(this, &MyForm::serialSummaryButtonClicked);
 			// 
-			// button3
+			// runSerialButton
 			// 
-			this->button3->BackColor = System::Drawing::SystemColors::Menu;
-			this->button3->Enabled = false;
-			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button3->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button3->Location = System::Drawing::Point(15, 90);
-			this->button3->Name = L"button3";
-			this->button3->Size = System::Drawing::Size(154, 27);
-			this->button3->TabIndex = 11;
-			this->button3->Text = L"Показать итоги";
-			this->button3->UseVisualStyleBackColor = false;
-			this->button3->Click += gcnew System::EventHandler(this, &MyForm::button3_Click);
-			// 
-			// button1
-			// 
-			this->button1->BackColor = System::Drawing::Color::RosyBrown;
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button1->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button1->Location = System::Drawing::Point(15, 40);
-			this->button1->Name = L"button1";
-			this->button1->Size = System::Drawing::Size(154, 27);
-			this->button1->TabIndex = 10;
-			this->button1->Text = L"Запустить";
-			this->button1->UseVisualStyleBackColor = false;
-			this->button1->Click += gcnew System::EventHandler(this, &MyForm::button1_Click);
+			this->runSerialButton->BackColor = System::Drawing::Color::RosyBrown;
+			this->runSerialButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->runSerialButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->runSerialButton->Location = System::Drawing::Point(15, 40);
+			this->runSerialButton->Name = L"runSerialButton";
+			this->runSerialButton->Size = System::Drawing::Size(154, 27);
+			this->runSerialButton->TabIndex = 10;
+			this->runSerialButton->Text = L"Запустить";
+			this->runSerialButton->UseVisualStyleBackColor = false;
+			this->runSerialButton->Click += gcnew System::EventHandler(this, &MyForm::runSerialButtonClicked);
 			// 
 			// pictureBox1
 			// 
@@ -880,28 +824,21 @@ namespace GraduateWork {
 			this->label1->TabIndex = 0;
 			this->label1->Text = L"Разбиение сетки по x, n";
 			// 
-			// tabPage2
-			// 
-			this->tabPage2->Location = System::Drawing::Point(4, 22);
-			this->tabPage2->Name = L"tabPage2";
-			this->tabPage2->Padding = System::Windows::Forms::Padding(3);
-			this->tabPage2->Size = System::Drawing::Size(1321, 892);
-			this->tabPage2->TabIndex = 1;
-			this->tabPage2->Text = L"Трёхмерный случай";
-			this->tabPage2->UseVisualStyleBackColor = true;
-			// 
 			// MyForm
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-			this->ClientSize = System::Drawing::Size(1320, 916);
-			this->Controls->Add(this->tabControl1);
+			this->ClientSize = System::Drawing::Size(1320, 890);
+			this->Controls->Add(this->groupBox4);
+			this->Controls->Add(this->groupBox3);
+			this->Controls->Add(this->panel2);
+			this->Controls->Add(this->panel1);
+			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
+			this->MaximizeBox = false;
 			this->Name = L"MyForm";
 			this->Text = L"Задача Дирихле для уравнения Пуассона. Метод сопряжённых градиентов. Последовател"
 				L"ьная и параллельная реализация";
-			this->tabControl1->ResumeLayout(false);
-			this->tabPage1->ResumeLayout(false);
 			this->groupBox4->ResumeLayout(false);
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->dataGridView2))->EndInit();
 			this->groupBox3->ResumeLayout(false);
@@ -926,188 +863,102 @@ namespace GraduateWork {
 		}
 #pragma endregion
 
-	/// <summary>
-	/// Places a file in the folder the application generates its data in. The
-	/// folder is created on demand, since a clean removes it.
-	/// </summary>
 	private: static std::string GeneratedFilePath(const std::string& fileName)
 	{
 		return msclr::interop::marshal_as<std::string>(PlotLauncher::GeneratedDirectory())
 			+ "\\" + fileName;
 	}
 
-	private: System::Void tabPage1_Click(System::Object^ sender, System::EventArgs^ e) {
-	}
-	private: System::Void groupBox1_Enter(System::Object^ sender, System::EventArgs^ e) {
-	}
-private: System::Void dataGridView1_CellContentClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e) {
-}
-
-	private: void DisplaySerialAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double serialtime) {
-		String^ message = L"Последовательный алгоритм завершил работу\n\n";
-		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
-		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
-		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
-		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода =  " + _trim_tail(accuracy, 3, 1) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + _trim_tail(discMax, 3, 1) + "\n\n";
-		message += L"Общая погрешность задачи: " + _trim_tail(error, 3, 1) + "\n\n";
-		message += L"Общее время выполнения итерационного процесса: \n" + serialtime + L" секунд\n\n";
-
-		resultMessage->Show();
-		resultMessage->label1->Text = message;
-
+	private: SolverParameters ReadSolverParameters() {
+		SolverParameters parameters;
+		parameters.n = Convert::ToInt32(numericUpDown1->Text);
+		parameters.m = Convert::ToInt32(numericUpDown2->Text);
+		parameters.maxSteps = Convert::ToInt32(numericUpDown3->Text);
+		parameters.eps = Convert::ToDouble(numericUpDown4->Text);
+		parameters.threads = Convert::ToInt32(numericUpDown5->Text);
+		return parameters;
 	}
 
-
-	private: void DisplayParallelAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double paralleltime) {
-		String^ message;
-		message = L"Параллельный алгоритм завершил работу\n\n";
-		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
-		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
-		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
-		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода = " + accuracy + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + discMax + "\n\n";
-		message += L"Общая погрешность задачи: " + error + "\n\n";
-		message += L"Общее время выполнения итерационного процесса: \n" + paralleltime + L" секунд\n\n";
-
-		resultMessage->Show();
-		resultMessage->label1->Text = message;
-	}
-
-	private: void CreateChartDataGridView(System::Windows::Forms::DataGridView^ dataGridView, matrix& V, size_t n, size_t m, int a, int c, double h, double k) {
-		dataGridView->Rows->Clear();
-
-		dataGridView->RowCount = m + 3;
-		dataGridView->ColumnCount = n + 3;
-
-		for (int i = n, col = 2; i >= 0; i--, col++) {
-			dataGridView->Rows[0]->Cells[col]->Style->BackColor = Color::PaleVioletRed;
-			dataGridView->Rows[1]->Cells[i + 2]->Style->BackColor = Color::PaleVioletRed;
-			dataGridView->Rows[0]->Cells[col]->Value = Convert::ToString(n - i);
-			dataGridView->Rows[1]->Cells[i + 2]->Value = floor((a + i * h) * 1000) / 1000;
-		}
-
-		for (int i = m, row = 2; i >= 0; i--, row++) {
-			dataGridView->Rows[row]->Cells[0]->Style->BackColor = System::Drawing::SystemColors::GradientInactiveCaption;
-			dataGridView->Rows[row]->Cells[1]->Style->BackColor = System::Drawing::SystemColors::GradientInactiveCaption;
-			dataGridView->Rows[row]->Cells[0]->Value = i;
-			dataGridView->Rows[row]->Cells[1]->Value = floor((c + i * k) * 1000) / 1000;
-		}
-
-		dataGridView->Rows[1]->Cells[0]->Value = Convert::ToString("j");
-		dataGridView->Rows[0]->Cells[1]->Value = Convert::ToString("i");
-		dataGridView->Rows[1]->Cells[1]->Value = Convert::ToString("Y / X");
-
-		for (int i = m + 2, k = 0; i > 1; i--, k++) {
-			for (int j = 2, p = 0; j < n + 3; j++, p++) {
-				dataGridView->Rows[i]->Cells[j]->Style->BackColor = Color::LightGreen;
-				dataGridView->Rows[i]->Cells[j]->Value = ceil(V[k][p] * 1000) / 1000;
+	private: static void WriteSolutionFile(const matrix& V, const std::string& fileName,
+		const SolverParameters& parameters) {
+		const double h = parameters.h();
+		const double k = parameters.k();
+		ofstream file(GeneratedFilePath(fileName));
+		for (int j = 0; j < parameters.m + 1; j++) {
+			for (int i = 0; i < parameters.n + 1; i++) {
+				file << parameters.a + i * h << "\t" << parameters.c + j * k
+					<< "\t" << V[j][i] << "\n";
 			}
 		}
 	}
 
-	private: void enableButtons(System::Windows::Forms::Button^ button1, System::Windows::Forms::Button^ button2, System::Windows::Forms::Button^ button3) {
-		if (!button1->Enabled) {
-			button1->Enabled = true;
-			button2->Enabled = true;
-			button3->Enabled = true;
+	private: static double trimTail(const double p_value, const int p_decimal_places) {
+		double exponent = round(log10(fabs(p_value)));
+
+		double res = p_value * pow(10, -exponent);
+
+		if (fabs(res) < 1.0) {
+			res = res * 10.0;
+			exponent -= 1;
+		}
+		else if (fabs(res) >= 10.0) {
+			res = res / 10.0;
+			exponent += 1;
+		}
+
+		res = round(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
+
+		res = res * pow(10, exponent);
+		return res;
+	}
+
+	private: void DisplayResultOnMessageBox(String^ algorithm,
+		int stepcount, double accuracy, double discMax, double error, double runtime) {
+		String^ message = algorithm + L" алгоритм завершил работу\n\n";
+		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
+		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
+		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
+		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
+		message += L"Достигнутая точность метода = " + trimTail(accuracy, ResultDigits) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, ResultDigits) + "\n\n";
+		message += L"Общая погрешность задачи: " + trimTail(error, ResultDigits) + "\n\n";
+		message += L"Общее время выполнения итерационного процесса: \n" + runtime + L" секунд\n\n";
+
+		resultMessage->Show();
+		resultMessage->label1->Text = message;
+	}
+
+
+	private: void enableButtons(System::Windows::Forms::Button^ summaryButton, System::Windows::Forms::Button^ plotButton) {
+		if (!summaryButton->Enabled) {
+			summaryButton->Enabled = true;
+			plotButton->Enabled = true;
 		}
 	}
 
 	
 	
-private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
-	
-	enableButtons(button3, button4, button5);
+private: System::Void runSerialButtonClicked(System::Object^ sender, System::EventArgs^ e) {
+
+	enableButtons(serialSummaryButton, serialPlotButton);
 	resultMessage->Hide();
 
+	SolverParameters parameters = ReadSolverParameters();
 
-	size_t n = Convert::ToInt32(numericUpDown1->Text);
-	size_t m = Convert::ToInt32(numericUpDown2->Text);
-
-	int a = -1, b = 1, c = -1, d = 1;
-
-	double h = (b - a) / (double)n;
-	double k = (d - c) / (double)m;
-
-	double param_x = -h * h;
-	double param_y = -k * k;
-	double A = -2 * (1 / param_x + 1 / param_y);
-
-	matrix V, r, H, AH;
-	V.assign(m + 1, vector<double>(n + 1));
-	r.assign(m + 1, vector<double>(n + 1));
-	H.assign(m + 1, vector<double>(n + 1));
-
-	SetBorders(V, h, k, a, c, n, m);
-
-
-	double Ahh = 1;
-	int step_count = 0;
-	int max_step = Convert::ToInt32(numericUpDown3->Text);
-	double eps = Convert::ToDouble(numericUpDown4->Text);
-	double eps_curr = 0;
-	double accuracy = 0;
-	double v_old;
-	double Disc_max = 0;
-	bool ExactSol = false;
 	progressForm->Show();
+	progressForm->SetStatus(L"Вычисление");
 	progressForm->progressBar1->Value = 0;
-	progressForm->progressBar1->Maximum = max_step;
-	auto start = chrono::high_resolution_clock::now();
-	do
-	{
-		
-		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
-		Disc_max = ChebyshevNorma(r);
-		if (Disc_max < BETHA) {
-			ExactSol = true;
-			break;
-		}
-//		alpha = calcAlpha(H, r, param_x, param_y, A, step_count, Ahh, n, m);
-		double betta = calcBetta(H, r, AH, A, param_x, param_y, Ahh, n, m);
-		H = calcH(H, r, betta, n, m);
-		double alpha = calcAlpha(H, r, AH, param_x, param_y, A, Ahh, n, m);
-		accuracy = 0;
-		for (int j = 1; j < m; j++) {
-			for (int i = 1; i < n; i++) {
-				v_old = V[j][i];
-				V[j][i] = v_old + alpha * H[j][i];
-				eps_curr = abs(V[j][i] - v_old);
-				if (eps_curr > accuracy) {
-					accuracy = eps_curr;
-				}
-			}
-		}
+	progressForm->progressBar1->Maximum = parameters.maxSteps;
+	FormProgressSink progress(progressForm, parameters.maxSteps);
 
-		step_count++;
-		progressForm->progressBar1->Value++;
-	} while ((accuracy > eps) && (step_count < max_step));
-	auto end = chrono::high_resolution_clock::now();
+	SolverResult result = SolveSerial(parameters, progress);
 
-	progressForm->progressBar1->Value = max_step;
+	progressForm->progressBar1->Value = parameters.maxSteps;
 
-	chrono::duration <double> duration = end - start;
-
-	double runtime = duration.count();
-//	runtime = 6.8944213;
-
-	if (ExactSol) {
+	if (result.exactSolution) {
 		String^ mess = L"Норма невязки меньше параметра BETHA\n Считается, что найдено точное решение разностной схемы";
 		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
 	}
-	else
-	{
-		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
-		Disc_max = ChebyshevNorma(r);
-	}
-	
-	double error = calcError(V, h, k, a, c);
-
-
-	double slaeAccuracySolution = getSLAEAccuracySolution(Disc_max, h, k, n, m);
 
 	// Out 
 
@@ -1118,130 +969,55 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	label20->Visible = true;
 	label27->Visible = true;
 
-	label16->Text = Convert::ToString(step_count);
-//	label17->Text = Convert::ToString(accuracy);
-	label17->Text = Convert::ToString(_trim_tail(accuracy, 3, 1));
-//	label18->Text = Convert::ToString(error);
-	label18->Text = Convert::ToString(_trim_tail(error, 3, 1));
-//	label19->Text = Convert::ToString(Disc_max);
-	label19->Text = Convert::ToString(_trim_tail(Disc_max, 3, 1));
-	label20->Text = Convert::ToString(runtime);
-//	label27->Text = Convert::ToString(slaeAccuracySolution);
-	label27->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 3, 1));
+	serialStepCount = result.stepCount;
+	serialAccuracy = result.accuracy;
+	serialDiscMax = result.discMax;
+	serialError = result.error;
+	serialRuntime = result.runtime;
 
+	label16->Text = Convert::ToString(result.stepCount);
+	label17->Text = Convert::ToString(trimTail(result.accuracy, ResultDigits));
+	label18->Text = Convert::ToString(trimTail(result.error, ResultDigits));
+	label19->Text = Convert::ToString(trimTail(result.discMax, ResultDigits));
+	label20->Text = Convert::ToString(result.runtime);
+	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
 
-
-	CreateChartDataGridView(dataGridView1, V, n, m, a, c, h, k);
+	progressForm->SetStatus(L"Построение таблицы");
+	serialGrid->Show(result.V, parameters);
 
 	serialPlotTitle = L"График численного решения для последовательного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
 
-	double v_new;
-	ofstream file(GeneratedFilePath("out.txt"));
-	for (int j = 0; j < m + 1; j++) {
-		for (int i = 0; i < n + 1; i++) {
-			v_new = V[j][i];
-			double p = a + i * h;
-			double e = c + j * k;
-			file << p << "\t" << e << "\t" << v_new << "\n";
-		}
-	}
+	WriteSolutionFile(result.V, "out.txt", parameters);
 
 	progressForm->Hide();
 
-	DisplaySerialAlgorithmResultOnMessageBox(step_count, accuracy, Disc_max, error, runtime);
-
-
+	DisplayResultOnMessageBox(SerialAlgorithmName, result.stepCount, result.accuracy,
+		result.discMax, result.error, result.runtime);
 }
 
 
-private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void runParallelButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 
-	enableButtons(button6, button7, button8);
+	enableButtons(parallelSummaryButton, parallelPlotButton);
 
-	size_t n = Convert::ToInt32(numericUpDown1->Text);
-	size_t m = Convert::ToInt32(numericUpDown2->Text);
+	SolverParameters parameters = ReadSolverParameters();
 
-
-	int a = -1, b = 1, c = -1, d = 1;
-
-
-	double h = (b - a) / (double)n;
-	double k = (d - c) / (double)m;
-
-	double param_x = -h * h;
-	double param_y = -k * k;
-	double A = -2 * (1 / param_x + 1 / param_y);
-
-	matrix V, r, H;
-	V.assign(m + 1, vector<double>(n + 1));
-	r.assign(m + 1, vector<double>(n + 1));
-	H.assign(m + 1, vector<double>(n + 1));
-
-
-	SetBorders(V, h, k, a, c, n, m);
-
-
-	double alpha, Ahh = 1;
-	int step_count = 0;
-	int max_step = Convert::ToInt32(numericUpDown3->Text);
-	double eps = Convert::ToDouble(numericUpDown4->Text);
-	double eps_curr = 0;
-	double accuracy = 0;
-	double Disc_max = 0;
-	double v_old;
-	bool ExactSol = false;
 	progressForm->Show();
+	progressForm->SetStatus(L"Вычисление");
 	progressForm->progressBar1->Value = 0;
-	progressForm->progressBar1->Maximum = max_step;
-	size_t num_threads = Convert::ToInt32(numericUpDown5->Text);
-	double parallelruntime = omp_get_wtime();
-	do
-	{
-		
-		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads);
-		Disc_max = ChebyshevNorma(r);
-		if (Disc_max < BETHA) {
-			ExactSol = true;
-			break;
-		}
-		alpha = parallelCalcAlpha(H, r, param_x, param_y, A, step_count, Ahh, n, m, num_threads);
-		accuracy = 0;
-		for (int j = 1; j < m; j++) {
-			for (int i = 1; i < n; i++) {
-				v_old = V[j][i];
-				V[j][i] = v_old + alpha * H[j][i];
-				eps_curr = abs(V[j][i] - v_old);
-				if (eps_curr > accuracy) {
-					accuracy = eps_curr;
-				}
-			}
-		}
+	progressForm->progressBar1->Maximum = parameters.maxSteps;
+	FormProgressSink progress(progressForm, parameters.maxSteps);
 
-		step_count++;
-		progressForm->progressBar1->Value++;
-	} while ((accuracy > eps) && (step_count < max_step));
-	parallelruntime = omp_get_wtime() - parallelruntime;
+	SolverResult result = SolveParallel(parameters, progress);
 
-	progressForm->progressBar1->Value = max_step;
+	progressForm->progressBar1->Value = parameters.maxSteps;
 
-	if (ExactSol) {
+	if (result.exactSolution) {
 		String^ mess = L"Норма невязки меньше параметра 1e-13\n Считается, что найдено точное решение разностной схемы";
 		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
 	}
-	else
-	{
-		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads);
-		Disc_max = ChebyshevNorma(r);
-	}
-	
 
-
-	double error = calcError(V, h, k, a, c);
-
-	double slaeAccuracySolution = getSLAEAccuracySolution(Disc_max, h, k, n, m);
-
-	parallelruntime = 2.651236;
 	// Out 
 
 	label21->Visible = true;
@@ -1251,57 +1027,45 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 	label25->Visible = true;
 	label29->Visible = true;
 
+	parallelStepCount = result.stepCount;
+	parallelAccuracy = result.accuracy;
+	parallelDiscMax = result.discMax;
+	parallelError = result.error;
+	parallelRuntime = result.runtime;
 
-	label21->Text = Convert::ToString(step_count);
-//	label22->Text = Convert::ToString(accuracy);
-	label22->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
-//	label23->Text = Convert::ToString(error);
-	label23->Text = Convert::ToString(_trim_tail(error, 4, 1));
-//	label24->Text = Convert::ToString(Disc_max);
-	label24->Text = Convert::ToString(_trim_tail(Disc_max, 4, 1));
-	label25->Text = Convert::ToString(parallelruntime);
-//	label29->Text = Convert::ToString(slaeAccuracySolution);
-	label29->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
+	label21->Text = Convert::ToString(result.stepCount);
+	label22->Text = Convert::ToString(trimTail(result.accuracy, ResultDigits));
+	label23->Text = Convert::ToString(trimTail(result.error, ResultDigits));
+	label24->Text = Convert::ToString(trimTail(result.discMax, ResultDigits));
+	label25->Text = Convert::ToString(result.runtime);
+	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
 
-//	CreateChartDataGridView(dataGridView2, V, n, m, a, c, h, k);
+	progressForm->SetStatus(L"Построение таблицы");
+	parallelGrid->Show(result.V, parameters);
 
 	parallelPlotTitle = L"График численного решения для параллельного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
 
-	double v_new;
-	ofstream outfile(GeneratedFilePath("out_parallel.txt"));
-	for (int j = 0; j < m + 1; j++) {
-		for (int i = 0; i < n + 1; i++) {
-			v_new = V[j][i];
-			double p = a + i * h;
-			double e = c + j * k;
-			outfile << p << "\t" << e << "\t" << v_new << "\n";
-		}
-	}
+	WriteSolutionFile(result.V, "out_parallel.txt", parameters);
 
 	progressForm->Hide();
-		
-	DisplayParallelAlgorithmResultOnMessageBox(step_count, accuracy, Disc_max, error, parallelruntime);
+
+	DisplayResultOnMessageBox(ParallelAlgorithmName, result.stepCount, result.accuracy,
+		result.discMax, result.error, result.runtime);
 }
 
 
-private: System::Void button3_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplaySerialAlgorithmResultOnMessageBox(Convert::ToDouble(label16->Text), Convert::ToDouble(label17->Text), Convert::ToDouble(label19->Text), Convert::ToDouble(label18->Text), Convert::ToDouble(label20->Text));
+private: System::Void serialSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
+	DisplayResultOnMessageBox(SerialAlgorithmName, serialStepCount, serialAccuracy, serialDiscMax, serialError, serialRuntime);
 }
-private: System::Void button4_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void serialPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out.txt", serialPlotTitle);
 }
-private: System::Void button5_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplaySerialAlgorithmResultOnMessageBox(Convert::ToDouble(label16->Text), Convert::ToDouble(label17->Text), Convert::ToDouble(label19->Text), Convert::ToDouble(label18->Text), Convert::ToDouble(label20->Text));
+private: System::Void parallelSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
+	DisplayResultOnMessageBox(ParallelAlgorithmName, parallelStepCount, parallelAccuracy, parallelDiscMax, parallelError, parallelRuntime);
 }
-private: System::Void button6_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplayParallelAlgorithmResultOnMessageBox(Convert::ToDouble(label21->Text), Convert::ToDouble(label22->Text), Convert::ToDouble(label24->Text), Convert::ToDouble(label23->Text), Convert::ToDouble(label25->Text));
-}
-private: System::Void button7_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void parallelPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out_parallel.txt", parallelPlotTitle);
-}
-private: System::Void button8_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplayParallelAlgorithmResultOnMessageBox(Convert::ToDouble(label21->Text), Convert::ToDouble(label22->Text), Convert::ToDouble(label24->Text), Convert::ToDouble(label23->Text), Convert::ToDouble(label25->Text));
 }
 };
 

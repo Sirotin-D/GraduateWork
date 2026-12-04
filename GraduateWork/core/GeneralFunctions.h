@@ -6,7 +6,7 @@
 #include <omp.h>
 #include <cmath>
 #include <limits>
-#define PI 3.141592653589793238462643383279502884197169399375105820974944
+constexpr double PI = 3.141592653589793238462643383279502884197169399375105820974944;
 constexpr auto BETHA = 1e-13;
 
 using namespace std;
@@ -50,7 +50,7 @@ double RightSide(double _x, double _y)
 }
 
 
-double ChebyshevNorma(matrix& matr) {
+double ChebyshevNorma(const matrix& matr) {
 	double max = 0;
 	for (int j = 0; j < matr.size(); j++) {
 		for (int i = 0; i < matr[0].size(); i++) {
@@ -85,7 +85,7 @@ void SetBorders(matrix& V, double h, double k, int a, int c, size_t n, size_t m)
 }
 
 
-double calcError(matrix V, double h, double k, int a, int c) {
+double calcError(const matrix& V, double h, double k, int a, int c) {
 	double error = 0, max_error = 0;
 
 	for (int i = 0; i < V.size(); i++) {
@@ -103,29 +103,4 @@ double calcError(matrix V, double h, double k, int a, int c) {
 double getSLAEAccuracySolution(double Disc_max, double h, double k, size_t n, size_t m) {
 	double lambdamin = getLambdaMin(h, k, n, m);
 	return Disc_max * sqrt((n - 1) * (m - 1)) / lambdamin;
-}
-
-double _trim_tail(const double p_value, const int p_decimal_places, const int p_make_round) { // value, 4, 1
-	double exponent = round(log10(fabs(p_value)));
-
-	double res = p_value * pow(10, -exponent);
-
-	if (fabs(res) < 1.0) {
-		res = res * 10.0;
-		exponent -= 1;
-	}
-	else if (fabs(res) >= 10.0) {
-		res = res / 10.0;
-		exponent += 1;
-	}
-
-	if (p_make_round != 0) {
-		res = round(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
-	}
-	else {
-		res = trunc(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
-	}
-
-	res = res * pow(10, exponent);
-	return res;
 }
