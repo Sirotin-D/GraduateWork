@@ -54,8 +54,8 @@ namespace GraduateWork {
 	private: System::Windows::Forms::Label^ label1;
 	private: System::Windows::Forms::PictureBox^ pictureBox1;
 	private: System::Windows::Forms::GroupBox^ groupBox1;
-	private: System::Windows::Forms::Button^ button2;
-	private: System::Windows::Forms::Button^ button1;
+	private: System::Windows::Forms::Button^ runParallelButton;
+	private: System::Windows::Forms::Button^ runSerialButton;
 	private: System::Windows::Forms::NumericUpDown^ numericUpDown5;
 	private: System::Windows::Forms::Label^ label5;
 	private: System::Windows::Forms::NumericUpDown^ numericUpDown4;
@@ -92,10 +92,10 @@ namespace GraduateWork {
 	private: System::Windows::Forms::Label^ label21;
 	private: System::Windows::Forms::GroupBox^ groupBox6;
 	private: System::Windows::Forms::GroupBox^ groupBox5;
-	private: System::Windows::Forms::Button^ button7;
-	private: System::Windows::Forms::Button^ button6;
-	private: System::Windows::Forms::Button^ button4;
-	private: System::Windows::Forms::Button^ button3;
+	private: System::Windows::Forms::Button^ parallelPlotButton;
+	private: System::Windows::Forms::Button^ parallelSummaryButton;
+	private: System::Windows::Forms::Button^ serialPlotButton;
+	private: System::Windows::Forms::Button^ serialSummaryButton;
 	private: System::Windows::Forms::Label^ label29;
 	private: System::Windows::Forms::Label^ label28;
 	private: System::Windows::Forms::Label^ label27;
@@ -148,13 +148,13 @@ namespace GraduateWork {
 			this->label6 = (gcnew System::Windows::Forms::Label());
 			this->panel1 = (gcnew System::Windows::Forms::Panel());
 			this->groupBox6 = (gcnew System::Windows::Forms::GroupBox());
-			this->button7 = (gcnew System::Windows::Forms::Button());
-			this->button6 = (gcnew System::Windows::Forms::Button());
-			this->button2 = (gcnew System::Windows::Forms::Button());
+			this->parallelPlotButton = (gcnew System::Windows::Forms::Button());
+			this->parallelSummaryButton = (gcnew System::Windows::Forms::Button());
+			this->runParallelButton = (gcnew System::Windows::Forms::Button());
 			this->groupBox5 = (gcnew System::Windows::Forms::GroupBox());
-			this->button4 = (gcnew System::Windows::Forms::Button());
-			this->button3 = (gcnew System::Windows::Forms::Button());
-			this->button1 = (gcnew System::Windows::Forms::Button());
+			this->serialPlotButton = (gcnew System::Windows::Forms::Button());
+			this->serialSummaryButton = (gcnew System::Windows::Forms::Button());
+			this->runSerialButton = (gcnew System::Windows::Forms::Button());
 			this->pictureBox1 = (gcnew System::Windows::Forms::PictureBox());
 			this->numericUpDown5 = (gcnew System::Windows::Forms::NumericUpDown());
 			this->label5 = (gcnew System::Windows::Forms::Label());
@@ -588,9 +588,9 @@ namespace GraduateWork {
 			// groupBox6
 			// 
 			this->groupBox6->BackColor = System::Drawing::SystemColors::ActiveCaption;
-			this->groupBox6->Controls->Add(this->button7);
-			this->groupBox6->Controls->Add(this->button6);
-			this->groupBox6->Controls->Add(this->button2);
+			this->groupBox6->Controls->Add(this->parallelPlotButton);
+			this->groupBox6->Controls->Add(this->parallelSummaryButton);
+			this->groupBox6->Controls->Add(this->runParallelButton);
 			this->groupBox6->Font = (gcnew System::Drawing::Font(L"Georgia", 8.5F, System::Drawing::FontStyle::Bold));
 			this->groupBox6->Location = System::Drawing::Point(224, 380);
 			this->groupBox6->Name = L"groupBox6";
@@ -599,53 +599,53 @@ namespace GraduateWork {
 			this->groupBox6->TabStop = false;
 			this->groupBox6->Text = L"Параллельный алгоритм";
 			// 
-			// button7
+			// parallelPlotButton
 			// 
-			this->button7->BackColor = System::Drawing::SystemColors::Menu;
-			this->button7->Enabled = false;
-			this->button7->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button7->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button7->Location = System::Drawing::Point(15, 140);
-			this->button7->Name = L"button7";
-			this->button7->Size = System::Drawing::Size(154, 27);
-			this->button7->TabIndex = 13;
-			this->button7->Text = L"Показать график";
-			this->button7->UseVisualStyleBackColor = false;
-			this->button7->Click += gcnew System::EventHandler(this, &MyForm::button7_Click);
+			this->parallelPlotButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->parallelPlotButton->Enabled = false;
+			this->parallelPlotButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->parallelPlotButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->parallelPlotButton->Location = System::Drawing::Point(15, 140);
+			this->parallelPlotButton->Name = L"parallelPlotButton";
+			this->parallelPlotButton->Size = System::Drawing::Size(154, 27);
+			this->parallelPlotButton->TabIndex = 13;
+			this->parallelPlotButton->Text = L"Показать график";
+			this->parallelPlotButton->UseVisualStyleBackColor = false;
+			this->parallelPlotButton->Click += gcnew System::EventHandler(this, &MyForm::parallelPlotButtonClicked);
 			// 
-			// button6
+			// parallelSummaryButton
 			// 
-			this->button6->BackColor = System::Drawing::SystemColors::Menu;
-			this->button6->Enabled = false;
-			this->button6->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button6->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button6->Location = System::Drawing::Point(15, 90);
-			this->button6->Name = L"button6";
-			this->button6->Size = System::Drawing::Size(154, 27);
-			this->button6->TabIndex = 12;
-			this->button6->Text = L"Показать итоги";
-			this->button6->UseVisualStyleBackColor = false;
-			this->button6->Click += gcnew System::EventHandler(this, &MyForm::button6_Click);
+			this->parallelSummaryButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->parallelSummaryButton->Enabled = false;
+			this->parallelSummaryButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->parallelSummaryButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->parallelSummaryButton->Location = System::Drawing::Point(15, 90);
+			this->parallelSummaryButton->Name = L"parallelSummaryButton";
+			this->parallelSummaryButton->Size = System::Drawing::Size(154, 27);
+			this->parallelSummaryButton->TabIndex = 12;
+			this->parallelSummaryButton->Text = L"Показать итоги";
+			this->parallelSummaryButton->UseVisualStyleBackColor = false;
+			this->parallelSummaryButton->Click += gcnew System::EventHandler(this, &MyForm::parallelSummaryButtonClicked);
 			// 
-			// button2
+			// runParallelButton
 			// 
-			this->button2->BackColor = System::Drawing::SystemColors::ActiveCaption;
-			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button2->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button2->Location = System::Drawing::Point(15, 40);
-			this->button2->Name = L"button2";
-			this->button2->Size = System::Drawing::Size(154, 27);
-			this->button2->TabIndex = 11;
-			this->button2->Text = L"Запустить";
-			this->button2->UseVisualStyleBackColor = false;
-			this->button2->Click += gcnew System::EventHandler(this, &MyForm::button2_Click);
+			this->runParallelButton->BackColor = System::Drawing::SystemColors::ActiveCaption;
+			this->runParallelButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->runParallelButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->runParallelButton->Location = System::Drawing::Point(15, 40);
+			this->runParallelButton->Name = L"runParallelButton";
+			this->runParallelButton->Size = System::Drawing::Size(154, 27);
+			this->runParallelButton->TabIndex = 11;
+			this->runParallelButton->Text = L"Запустить";
+			this->runParallelButton->UseVisualStyleBackColor = false;
+			this->runParallelButton->Click += gcnew System::EventHandler(this, &MyForm::runParallelButtonClicked);
 			// 
 			// groupBox5
 			// 
 			this->groupBox5->BackColor = System::Drawing::Color::RosyBrown;
-			this->groupBox5->Controls->Add(this->button4);
-			this->groupBox5->Controls->Add(this->button3);
-			this->groupBox5->Controls->Add(this->button1);
+			this->groupBox5->Controls->Add(this->serialPlotButton);
+			this->groupBox5->Controls->Add(this->serialSummaryButton);
+			this->groupBox5->Controls->Add(this->runSerialButton);
 			this->groupBox5->Font = (gcnew System::Drawing::Font(L"Georgia", 8.5F, System::Drawing::FontStyle::Bold));
 			this->groupBox5->Location = System::Drawing::Point(8, 380);
 			this->groupBox5->Name = L"groupBox5";
@@ -654,45 +654,45 @@ namespace GraduateWork {
 			this->groupBox5->TabStop = false;
 			this->groupBox5->Text = L"Последовательный алгоритм";
 			// 
-			// button4
+			// serialPlotButton
 			// 
-			this->button4->BackColor = System::Drawing::SystemColors::Menu;
-			this->button4->Enabled = false;
-			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button4->Location = System::Drawing::Point(15, 140);
-			this->button4->Name = L"button4";
-			this->button4->Size = System::Drawing::Size(154, 27);
-			this->button4->TabIndex = 12;
-			this->button4->Text = L"Показать график";
-			this->button4->UseVisualStyleBackColor = false;
-			this->button4->Click += gcnew System::EventHandler(this, &MyForm::button4_Click);
+			this->serialPlotButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->serialPlotButton->Enabled = false;
+			this->serialPlotButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->serialPlotButton->Location = System::Drawing::Point(15, 140);
+			this->serialPlotButton->Name = L"serialPlotButton";
+			this->serialPlotButton->Size = System::Drawing::Size(154, 27);
+			this->serialPlotButton->TabIndex = 12;
+			this->serialPlotButton->Text = L"Показать график";
+			this->serialPlotButton->UseVisualStyleBackColor = false;
+			this->serialPlotButton->Click += gcnew System::EventHandler(this, &MyForm::serialPlotButtonClicked);
 			// 
-			// button3
+			// serialSummaryButton
 			// 
-			this->button3->BackColor = System::Drawing::SystemColors::Menu;
-			this->button3->Enabled = false;
-			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button3->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button3->Location = System::Drawing::Point(15, 90);
-			this->button3->Name = L"button3";
-			this->button3->Size = System::Drawing::Size(154, 27);
-			this->button3->TabIndex = 11;
-			this->button3->Text = L"Показать итоги";
-			this->button3->UseVisualStyleBackColor = false;
-			this->button3->Click += gcnew System::EventHandler(this, &MyForm::button3_Click);
+			this->serialSummaryButton->BackColor = System::Drawing::SystemColors::Menu;
+			this->serialSummaryButton->Enabled = false;
+			this->serialSummaryButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->serialSummaryButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->serialSummaryButton->Location = System::Drawing::Point(15, 90);
+			this->serialSummaryButton->Name = L"serialSummaryButton";
+			this->serialSummaryButton->Size = System::Drawing::Size(154, 27);
+			this->serialSummaryButton->TabIndex = 11;
+			this->serialSummaryButton->Text = L"Показать итоги";
+			this->serialSummaryButton->UseVisualStyleBackColor = false;
+			this->serialSummaryButton->Click += gcnew System::EventHandler(this, &MyForm::serialSummaryButtonClicked);
 			// 
-			// button1
+			// runSerialButton
 			// 
-			this->button1->BackColor = System::Drawing::Color::RosyBrown;
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
-			this->button1->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
-			this->button1->Location = System::Drawing::Point(15, 40);
-			this->button1->Name = L"button1";
-			this->button1->Size = System::Drawing::Size(154, 27);
-			this->button1->TabIndex = 10;
-			this->button1->Text = L"Запустить";
-			this->button1->UseVisualStyleBackColor = false;
-			this->button1->Click += gcnew System::EventHandler(this, &MyForm::button1_Click);
+			this->runSerialButton->BackColor = System::Drawing::Color::RosyBrown;
+			this->runSerialButton->FlatStyle = System::Windows::Forms::FlatStyle::Popup;
+			this->runSerialButton->Font = (gcnew System::Drawing::Font(L"Georgia", 9, System::Drawing::FontStyle::Bold));
+			this->runSerialButton->Location = System::Drawing::Point(15, 40);
+			this->runSerialButton->Name = L"runSerialButton";
+			this->runSerialButton->Size = System::Drawing::Size(154, 27);
+			this->runSerialButton->TabIndex = 10;
+			this->runSerialButton->Text = L"Запустить";
+			this->runSerialButton->UseVisualStyleBackColor = false;
+			this->runSerialButton->Click += gcnew System::EventHandler(this, &MyForm::runSerialButtonClicked);
 			// 
 			// pictureBox1
 			// 
@@ -971,18 +971,18 @@ namespace GraduateWork {
 		}
 	}
 
-	private: void enableButtons(System::Windows::Forms::Button^ button1, System::Windows::Forms::Button^ button2) {
-		if (!button1->Enabled) {
-			button1->Enabled = true;
-			button2->Enabled = true;
+	private: void enableButtons(System::Windows::Forms::Button^ summaryButton, System::Windows::Forms::Button^ plotButton) {
+		if (!summaryButton->Enabled) {
+			summaryButton->Enabled = true;
+			plotButton->Enabled = true;
 		}
 	}
 
 	
 	
-private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void runSerialButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 
-	enableButtons(button3, button4);
+	enableButtons(serialSummaryButton, serialPlotButton);
 	resultMessage->Hide();
 
 	SolverParameters parameters = ReadSolverParameters();
@@ -1038,9 +1038,9 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 }
 
 
-private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void runParallelButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 
-	enableButtons(button6, button7);
+	enableButtons(parallelSummaryButton, parallelPlotButton);
 
 	SolverParameters parameters = ReadSolverParameters();
 
@@ -1095,16 +1095,16 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 }
 
 
-private: System::Void button3_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void serialSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	DisplaySerialAlgorithmResultOnMessageBox(serialStepCount, serialAccuracy, serialDiscMax, serialError, serialRuntime);
 }
-private: System::Void button4_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void serialPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out.txt", serialPlotTitle);
 }
-private: System::Void button6_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void parallelSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	DisplayParallelAlgorithmResultOnMessageBox(parallelStepCount, parallelAccuracy, parallelDiscMax, parallelError, parallelRuntime);
 }
-private: System::Void button7_Click(System::Object^ sender, System::EventArgs^ e) {
+private: System::Void parallelPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out_parallel.txt", parallelPlotTitle);
 }
 };
