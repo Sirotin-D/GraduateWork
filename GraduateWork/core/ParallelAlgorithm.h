@@ -18,7 +18,7 @@ matrix parallelCalcDiscrepancy(matrix& r, const matrix& V, double param_x, doubl
 }
 
 
-matrix parallelCalcAh(matrix& H, double A, double param_x, double param_y, size_t n, size_t m, size_t threads) {
+matrix parallelCalcAh(const matrix& H, double A, double param_x, double param_y, size_t n, size_t m, size_t threads) {
 	matrix Ah;
 	Ah.assign(m + 1, vector<double>(n + 1));
 	int i, j;
@@ -33,7 +33,7 @@ matrix parallelCalcAh(matrix& H, double A, double param_x, double param_y, size_
 }
 
 
-double parallelCalcAhh(matrix& Ah, matrix& r, size_t n, size_t m, size_t threads) {
+double parallelCalcAhh(const matrix& Ah, const matrix& r, size_t n, size_t m, size_t threads) {
 	double temp = 0;
 	int i, j;
 	omp_set_num_threads(threads);
@@ -46,7 +46,7 @@ double parallelCalcAhh(matrix& Ah, matrix& r, size_t n, size_t m, size_t threads
 	return temp;
 }
 
-matrix parallelCalcH(matrix& H, matrix& r, double betta, size_t n, size_t m, size_t threads) {
+matrix parallelCalcH(matrix& H, const matrix& r, double betta, size_t n, size_t m, size_t threads) {
 	int i, j;
 	omp_set_num_threads(threads);
 #pragma omp parallel for shared(H, r, betta) private (i) schedule(static)
@@ -59,7 +59,7 @@ matrix parallelCalcH(matrix& H, matrix& r, double betta, size_t n, size_t m, siz
 }
 
 
-double parallelCalcAlpha(matrix& H, matrix& r, double param_x, double param_y, double A, int step_count, double& Ahh, size_t n, size_t m, size_t threads) {
+double parallelCalcAlpha(matrix& H, const matrix& r, double param_x, double param_y, double A, int step_count, double& Ahh, size_t n, size_t m, size_t threads) {
 	double temp = 0, betta = 0, alpha = 0;
 	matrix Ah;
 	if (step_count != 0) {

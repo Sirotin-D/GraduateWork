@@ -50,7 +50,7 @@ double RightSide(double _x, double _y)
 }
 
 
-double ChebyshevNorma(matrix& matr) {
+double ChebyshevNorma(const matrix& matr) {
 	double max = 0;
 	for (int j = 0; j < matr.size(); j++) {
 		for (int i = 0; i < matr[0].size(); i++) {
@@ -85,7 +85,7 @@ void SetBorders(matrix& V, double h, double k, int a, int c, size_t n, size_t m)
 }
 
 
-double calcError(matrix V, double h, double k, int a, int c) {
+double calcError(const matrix& V, double h, double k, int a, int c) {
 	double error = 0, max_error = 0;
 
 	for (int i = 0; i < V.size(); i++) {
