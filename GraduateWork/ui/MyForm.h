@@ -906,37 +906,28 @@ namespace GraduateWork {
 		return res;
 	}
 
-	private: void DisplaySerialAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double serialtime) {
-		String^ message = L"Последовательный алгоритм завершил работу\n\n";
+	private: void DisplayResultOnMessageBox(String^ algorithm, String^ accuracyGap, int digits,
+		int stepcount, double accuracy, double discMax, double error, double runtime) {
+		String^ message = algorithm + L" алгоритм завершил работу\n\n";
 		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
 		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
 		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода =  " + trimTail(accuracy, 3, 1) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, 3, 1) + "\n\n";
-		message += L"Общая погрешность задачи: " + trimTail(error, 3, 1) + "\n\n";
-		message += L"Общее время выполнения итерационного процесса: \n" + serialtime + L" секунд\n\n";
+		message += L"Достигнутая точность метода =" + accuracyGap + trimTail(accuracy, digits, 1) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, digits, 1) + "\n\n";
+		message += L"Общая погрешность задачи: " + trimTail(error, digits, 1) + "\n\n";
+		message += L"Общее время выполнения итерационного процесса: \n" + runtime + L" секунд\n\n";
 
 		resultMessage->Show();
 		resultMessage->label1->Text = message;
-
 	}
 
+	private: void DisplaySerialAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double serialtime) {
+		DisplayResultOnMessageBox(L"Последовательный", L"  ", 3, stepcount, accuracy, discMax, error, serialtime);
+	}
 
 	private: void DisplayParallelAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double paralleltime) {
-		String^ message;
-		message = L"Параллельный алгоритм завершил работу\n\n";
-		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
-		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
-		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
-		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода = " + trimTail(accuracy, 4, 1) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, 4, 1) + "\n\n";
-		message += L"Общая погрешность задачи: " + trimTail(error, 4, 1) + "\n\n";
-		message += L"Общее время выполнения итерационного процесса: \n" + paralleltime + L" секунд\n\n";
-
-		resultMessage->Show();
-		resultMessage->label1->Text = message;
+		DisplayResultOnMessageBox(L"Параллельный", L" ", 4, stepcount, accuracy, discMax, error, paralleltime);
 	}
 
 	private: void CreateChartDataGridView(System::Windows::Forms::DataGridView^ dataGridView, matrix& V, size_t n, size_t m, int a, int c, double h, double k) {
