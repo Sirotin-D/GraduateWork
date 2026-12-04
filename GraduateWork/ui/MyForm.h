@@ -48,10 +48,7 @@ namespace GraduateWork {
 				delete components;
 			}
 		}
-	private: System::Windows::Forms::TabControl^ tabControl1;
 	protected:
-	private: System::Windows::Forms::TabPage^ tabPage1;
-	private: System::Windows::Forms::TabPage^ tabPage2;
 	private: System::Windows::Forms::Panel^ panel2;
 	private: System::Windows::Forms::Panel^ panel1;
 	private: System::Windows::Forms::Label^ label1;
@@ -118,8 +115,6 @@ namespace GraduateWork {
 		void InitializeComponent(void)
 		{
 			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(MyForm::typeid));
-			this->tabControl1 = (gcnew System::Windows::Forms::TabControl());
-			this->tabPage1 = (gcnew System::Windows::Forms::TabPage());
 			this->groupBox4 = (gcnew System::Windows::Forms::GroupBox());
 			this->dataGridView2 = (gcnew System::Windows::Forms::DataGridView());
 			this->groupBox3 = (gcnew System::Windows::Forms::GroupBox());
@@ -171,9 +166,6 @@ namespace GraduateWork {
 			this->label3 = (gcnew System::Windows::Forms::Label());
 			this->label2 = (gcnew System::Windows::Forms::Label());
 			this->label1 = (gcnew System::Windows::Forms::Label());
-			this->tabPage2 = (gcnew System::Windows::Forms::TabPage());
-			this->tabControl1->SuspendLayout();
-			this->tabPage1->SuspendLayout();
 			this->groupBox4->SuspendLayout();
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->dataGridView2))->BeginInit();
 			this->groupBox3->SuspendLayout();
@@ -191,30 +183,6 @@ namespace GraduateWork {
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown2))->BeginInit();
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown1))->BeginInit();
 			this->SuspendLayout();
-			// 
-			// tabControl1
-			// 
-			this->tabControl1->Controls->Add(this->tabPage1);
-			this->tabControl1->Controls->Add(this->tabPage2);
-			this->tabControl1->Location = System::Drawing::Point(-5, 1);
-			this->tabControl1->Name = L"tabControl1";
-			this->tabControl1->SelectedIndex = 0;
-			this->tabControl1->Size = System::Drawing::Size(1329, 918);
-			this->tabControl1->TabIndex = 0;
-			// 
-			// tabPage1
-			// 
-			this->tabPage1->BackColor = System::Drawing::SystemColors::Control;
-			this->tabPage1->Controls->Add(this->groupBox4);
-			this->tabPage1->Controls->Add(this->groupBox3);
-			this->tabPage1->Controls->Add(this->panel2);
-			this->tabPage1->Controls->Add(this->panel1);
-			this->tabPage1->Location = System::Drawing::Point(4, 22);
-			this->tabPage1->Name = L"tabPage1";
-			this->tabPage1->Padding = System::Windows::Forms::Padding(3);
-			this->tabPage1->Size = System::Drawing::Size(1321, 892);
-			this->tabPage1->TabIndex = 0;
-			this->tabPage1->Text = L"Двухмерный случай";
 			// 
 			// groupBox4
 			// 
@@ -845,30 +813,21 @@ namespace GraduateWork {
 			this->label1->TabIndex = 0;
 			this->label1->Text = L"Разбиение сетки по x, n";
 			// 
-			// tabPage2
-			// 
-			this->tabPage2->Location = System::Drawing::Point(4, 22);
-			this->tabPage2->Name = L"tabPage2";
-			this->tabPage2->Padding = System::Windows::Forms::Padding(3);
-			this->tabPage2->Size = System::Drawing::Size(1321, 892);
-			this->tabPage2->TabIndex = 1;
-			this->tabPage2->Text = L"Трёхмерный случай";
-			this->tabPage2->UseVisualStyleBackColor = true;
-			// 
 			// MyForm
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-			this->ClientSize = System::Drawing::Size(1320, 916);
-			this->Controls->Add(this->tabControl1);
+			this->ClientSize = System::Drawing::Size(1320, 890);
+			this->Controls->Add(this->groupBox4);
+			this->Controls->Add(this->groupBox3);
+			this->Controls->Add(this->panel2);
+			this->Controls->Add(this->panel1);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->MaximizeBox = false;
 			this->Name = L"MyForm";
 			this->Text = L"Задача Дирихле для уравнения Пуассона. Метод сопряжённых градиентов. Последовател"
 				L"ьная и параллельная реализация";
-			this->tabControl1->ResumeLayout(false);
-			this->tabPage1->ResumeLayout(false);
 			this->groupBox4->ResumeLayout(false);
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->dataGridView2))->EndInit();
 			this->groupBox3->ResumeLayout(false);
