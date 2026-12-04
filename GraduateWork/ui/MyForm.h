@@ -979,6 +979,7 @@ private: System::Void runSerialButtonClicked(System::Object^ sender, System::Eve
 	SolverParameters parameters = ReadSolverParameters();
 
 	progressForm->Show();
+	progressForm->SetStatus(L"Вычисление");
 	progressForm->progressBar1->Value = 0;
 	progressForm->progressBar1->Maximum = parameters.maxSteps;
 	FormProgressSink progress(progressForm, parameters.maxSteps);
@@ -1014,6 +1015,7 @@ private: System::Void runSerialButtonClicked(System::Object^ sender, System::Eve
 	label20->Text = Convert::ToString(result.runtime);
 	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, 3, 1));
 
+	progressForm->SetStatus(L"Построение таблицы");
 	CreateChartDataGridView(dataGridView1, result.V, parameters.n, parameters.m,
 		parameters.a, parameters.c, parameters.h(), parameters.k());
 
@@ -1036,6 +1038,7 @@ private: System::Void runParallelButtonClicked(System::Object^ sender, System::E
 	SolverParameters parameters = ReadSolverParameters();
 
 	progressForm->Show();
+	progressForm->SetStatus(L"Вычисление");
 	progressForm->progressBar1->Value = 0;
 	progressForm->progressBar1->Maximum = parameters.maxSteps;
 	FormProgressSink progress(progressForm, parameters.maxSteps);
@@ -1071,6 +1074,7 @@ private: System::Void runParallelButtonClicked(System::Object^ sender, System::E
 	label25->Text = Convert::ToString(result.runtime);
 	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, 4, 1));
 
+	progressForm->SetStatus(L"Построение таблицы");
 	CreateChartDataGridView(dataGridView2, result.V, parameters.n, parameters.m,
 		parameters.a, parameters.c, parameters.h(), parameters.k());
 
