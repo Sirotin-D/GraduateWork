@@ -32,6 +32,12 @@
     <ClInclude Include="core\ParallelAlgorithm.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\Solver.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\FormProgressSink.h">
+      <Filter>UI</Filter>
+    </ClInclude>
     <ClInclude Include="ui\MyForm.h">
       <Filter>UI</Filter>
     </ClInclude>

@@ -104,28 +104,3 @@ double getSLAEAccuracySolution(double Disc_max, double h, double k, size_t n, si
 	double lambdamin = getLambdaMin(h, k, n, m);
 	return Disc_max * sqrt((n - 1) * (m - 1)) / lambdamin;
 }
-
-double _trim_tail(const double p_value, const int p_decimal_places, const int p_make_round) { // value, 4, 1
-	double exponent = round(log10(fabs(p_value)));
-
-	double res = p_value * pow(10, -exponent);
-
-	if (fabs(res) < 1.0) {
-		res = res * 10.0;
-		exponent -= 1;
-	}
-	else if (fabs(res) >= 10.0) {
-		res = res / 10.0;
-		exponent += 1;
-	}
-
-	if (p_make_round != 0) {
-		res = round(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
-	}
-	else {
-		res = trunc(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
-	}
-
-	res = res * pow(10, exponent);
-	return res;
-}

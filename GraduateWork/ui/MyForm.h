@@ -1,11 +1,10 @@
 ﻿#pragma once
-#include "ParallelAlgorithm.h"
-#include "SerialAlgorithm.h"
+#include "Solver.h"
 #include "ResultMessageBox.h"
 #include "ProgressForm.h"
 #include "PlotLauncher.h"
+#include "FormProgressSink.h"
 #include <string>
-#include <chrono>
 #include <msclr/marshal_cppstd.h>
 namespace GraduateWork {
 
@@ -908,15 +907,70 @@ namespace GraduateWork {
 			+ "\\" + fileName;
 	}
 
+	/// <summary>
+	/// The problem as the input fields state it. Both algorithms read the same
+	/// fields, and the grid bounds are fixed by the task rather than entered.
+	/// </summary>
+	private: SolverParameters ReadSolverParameters() {
+		SolverParameters parameters;
+		parameters.n = Convert::ToInt32(numericUpDown1->Text);
+		parameters.m = Convert::ToInt32(numericUpDown2->Text);
+		parameters.maxSteps = Convert::ToInt32(numericUpDown3->Text);
+		parameters.eps = Convert::ToDouble(numericUpDown4->Text);
+		parameters.threads = Convert::ToInt32(numericUpDown5->Text);
+		return parameters;
+	}
+
+	/// <summary>
+	/// Writes the solution as the three columns the plotting script reads.
+	/// </summary>
+	private: static void WriteSolutionFile(const matrix& V, const std::string& fileName,
+		const SolverParameters& parameters) {
+		const double h = parameters.h();
+		const double k = parameters.k();
+		ofstream file(GeneratedFilePath(fileName));
+		for (int j = 0; j < parameters.m + 1; j++) {
+			for (int i = 0; i < parameters.n + 1; i++) {
+				file << parameters.a + i * h << "\t" << parameters.c + j * k
+					<< "\t" << V[j][i] << "\n";
+			}
+		}
+	}
+
+	private: static double trimTail(const double p_value, const int p_decimal_places, const int p_make_round) { // value, 4, 1
+		double exponent = round(log10(fabs(p_value)));
+
+		double res = p_value * pow(10, -exponent);
+
+		if (fabs(res) < 1.0) {
+			res = res * 10.0;
+			exponent -= 1;
+		}
+		else if (fabs(res) >= 10.0) {
+			res = res / 10.0;
+			exponent += 1;
+		}
+
+		if (p_make_round != 0) {
+			res = round(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
+		}
+		else {
+			res = trunc(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
+		}
+
+		res = res * pow(10, exponent);
+		return res;
+	}
+
 	private: void DisplaySerialAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double serialtime) {
 		String^ message = L"Последовательный алгоритм завершил работу\n\n";
 		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
 		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
 		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода =  " + _trim_tail(accuracy, 3, 1) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + _trim_tail(discMax, 3, 1) + "\n\n";
-		message += L"Общая погрешность задачи: " + _trim_tail(error, 3, 1) + "\n\n";
+		message += L"Достигнутая точность метода =  " + trimTail(accuracy, 3, 1) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, 3, 1) + "\n\n";
+		message += L"Общая погрешность задачи: " + trimTail(error, 3, 1) + "\n\n";
 		message += L"Общее время выполнения итерационного процесса: \n" + serialtime + L" секунд\n\n";
 
 		resultMessage->Show();
@@ -932,9 +986,9 @@ namespace GraduateWork {
 		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
 		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода = " + _trim_tail(accuracy, 4, 1) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + _trim_tail(discMax, 4, 1) + "\n\n";
-		message += L"Общая погрешность задачи: " + _trim_tail(error, 4, 1) + "\n\n";
+		message += L"Достигнутая точность метода = " + trimTail(accuracy, 4, 1) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, 4, 1) + "\n\n";
+		message += L"Общая погрешность задачи: " + trimTail(error, 4, 1) + "\n\n";
 		message += L"Общее время выполнения итерационного процесса: \n" + paralleltime + L" секунд\n\n";
 
 		resultMessage->Show();
@@ -983,100 +1037,25 @@ namespace GraduateWork {
 	
 	
 private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
-	
+
 	enableButtons(button3, button4);
 	resultMessage->Hide();
 
+	SolverParameters parameters = ReadSolverParameters();
 
-	size_t n = Convert::ToInt32(numericUpDown1->Text);
-	size_t m = Convert::ToInt32(numericUpDown2->Text);
-
-	int a = -1, b = 1, c = -1, d = 1;
-
-	double h = (b - a) / (double)n;
-	double k = (d - c) / (double)m;
-
-	double param_x = -h * h;
-	double param_y = -k * k;
-	double A = -2 * (1 / param_x + 1 / param_y);
-
-	matrix V, r, H, AH;
-	V.assign(m + 1, vector<double>(n + 1));
-	r.assign(m + 1, vector<double>(n + 1));
-	H.assign(m + 1, vector<double>(n + 1));
-
-	SetBorders(V, h, k, a, c, n, m);
-
-
-	double Ahh = 1;
-	int step_count = 0;
-	int max_step = Convert::ToInt32(numericUpDown3->Text);
-	double eps = Convert::ToDouble(numericUpDown4->Text);
-	double eps_curr = 0;
-	double accuracy = 0;
-	double v_old;
-	double Disc_max = 0;
-	bool ExactSol = false;
 	progressForm->Show();
 	progressForm->progressBar1->Value = 0;
-	progressForm->progressBar1->Maximum = max_step;
-	// The bar can show no more positions than it has pixels, so move it no
-	// more often than that. Finer steps redraw the same picture, and they do
-	// it inside the loop this run reports as its time.
-	const int progressStep = max_step / progressForm->progressBar1->Width > 0
-		? max_step / progressForm->progressBar1->Width : 1;
-	auto start = chrono::high_resolution_clock::now();
-	do
-	{
-		
-		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
-		Disc_max = ChebyshevNorma(r);
-		if (Disc_max < BETHA) {
-			ExactSol = true;
-			break;
-		}
-		double betta = calcBetta(H, r, AH, A, param_x, param_y, Ahh, n, m);
-		H = calcH(H, r, betta, n, m);
-		double alpha = calcAlpha(H, r, AH, param_x, param_y, A, Ahh, n, m);
-		accuracy = 0;
-		for (int j = 1; j < m; j++) {
-			for (int i = 1; i < n; i++) {
-				v_old = V[j][i];
-				V[j][i] = v_old + alpha * H[j][i];
-				eps_curr = abs(V[j][i] - v_old);
-				if (eps_curr > accuracy) {
-					accuracy = eps_curr;
-				}
-			}
-		}
+	progressForm->progressBar1->Maximum = parameters.maxSteps;
+	FormProgressSink progress(progressForm, parameters.maxSteps);
 
-		step_count++;
-		if (step_count % progressStep == 0) {
-			progressForm->progressBar1->Value = step_count;
-		}
-	} while ((accuracy > eps) && (step_count < max_step));
-	auto end = chrono::high_resolution_clock::now();
+	SolverResult result = SolveSerial(parameters, progress);
 
-	progressForm->progressBar1->Value = max_step;
+	progressForm->progressBar1->Value = parameters.maxSteps;
 
-	chrono::duration <double> duration = end - start;
-
-	double runtime = duration.count();
-
-	if (ExactSol) {
+	if (result.exactSolution) {
 		String^ mess = L"Норма невязки меньше параметра BETHA\n Считается, что найдено точное решение разностной схемы";
 		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
 	}
-	else
-	{
-		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
-		Disc_max = ChebyshevNorma(r);
-	}
-	
-	double error = calcError(V, h, k, a, c);
-
-
-	double slaeAccuracySolution = getSLAEAccuracySolution(Disc_max, h, k, n, m);
 
 	// Out 
 
@@ -1087,42 +1066,31 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	label20->Visible = true;
 	label27->Visible = true;
 
-	serialStepCount = step_count;
-	serialAccuracy = accuracy;
-	serialDiscMax = Disc_max;
-	serialError = error;
-	serialRuntime = runtime;
+	serialStepCount = result.stepCount;
+	serialAccuracy = result.accuracy;
+	serialDiscMax = result.discMax;
+	serialError = result.error;
+	serialRuntime = result.runtime;
 
-	label16->Text = Convert::ToString(step_count);
-	label17->Text = Convert::ToString(_trim_tail(accuracy, 3, 1));
-	label18->Text = Convert::ToString(_trim_tail(error, 3, 1));
-	label19->Text = Convert::ToString(_trim_tail(Disc_max, 3, 1));
-	label20->Text = Convert::ToString(runtime);
-	label27->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 3, 1));
+	label16->Text = Convert::ToString(result.stepCount);
+	label17->Text = Convert::ToString(trimTail(result.accuracy, 3, 1));
+	label18->Text = Convert::ToString(trimTail(result.error, 3, 1));
+	label19->Text = Convert::ToString(trimTail(result.discMax, 3, 1));
+	label20->Text = Convert::ToString(result.runtime);
+	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, 3, 1));
 
-
-
-	CreateChartDataGridView(dataGridView1, V, n, m, a, c, h, k);
+	CreateChartDataGridView(dataGridView1, result.V, parameters.n, parameters.m,
+		parameters.a, parameters.c, parameters.h(), parameters.k());
 
 	serialPlotTitle = L"График численного решения для последовательного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
 
-	double v_new;
-	ofstream file(GeneratedFilePath("out.txt"));
-	for (int j = 0; j < m + 1; j++) {
-		for (int i = 0; i < n + 1; i++) {
-			v_new = V[j][i];
-			double p = a + i * h;
-			double e = c + j * k;
-			file << p << "\t" << e << "\t" << v_new << "\n";
-		}
-	}
+	WriteSolutionFile(result.V, "out.txt", parameters);
 
 	progressForm->Hide();
 
-	DisplaySerialAlgorithmResultOnMessageBox(step_count, accuracy, Disc_max, error, runtime);
-
-
+	DisplaySerialAlgorithmResultOnMessageBox(result.stepCount, result.accuracy,
+		result.discMax, result.error, result.runtime);
 }
 
 
@@ -1130,94 +1098,21 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 
 	enableButtons(button6, button7);
 
-	size_t n = Convert::ToInt32(numericUpDown1->Text);
-	size_t m = Convert::ToInt32(numericUpDown2->Text);
+	SolverParameters parameters = ReadSolverParameters();
 
-
-	int a = -1, b = 1, c = -1, d = 1;
-
-
-	double h = (b - a) / (double)n;
-	double k = (d - c) / (double)m;
-
-	double param_x = -h * h;
-	double param_y = -k * k;
-	double A = -2 * (1 / param_x + 1 / param_y);
-
-	matrix V, r, H;
-	V.assign(m + 1, vector<double>(n + 1));
-	r.assign(m + 1, vector<double>(n + 1));
-	H.assign(m + 1, vector<double>(n + 1));
-
-
-	SetBorders(V, h, k, a, c, n, m);
-
-
-	double alpha, Ahh = 1;
-	int step_count = 0;
-	int max_step = Convert::ToInt32(numericUpDown3->Text);
-	double eps = Convert::ToDouble(numericUpDown4->Text);
-	double eps_curr = 0;
-	double accuracy = 0;
-	double Disc_max = 0;
-	double v_old;
-	bool ExactSol = false;
 	progressForm->Show();
 	progressForm->progressBar1->Value = 0;
-	progressForm->progressBar1->Maximum = max_step;
-	// The bar can show no more positions than it has pixels, so move it no
-	// more often than that. Finer steps redraw the same picture, and they do
-	// it inside the loop this run reports as its time.
-	const int progressStep = max_step / progressForm->progressBar1->Width > 0
-		? max_step / progressForm->progressBar1->Width : 1;
-	size_t num_threads = Convert::ToInt32(numericUpDown5->Text);
-	double parallelruntime = omp_get_wtime();
-	do
-	{
-		
-		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads);
-		Disc_max = ChebyshevNorma(r);
-		if (Disc_max < BETHA) {
-			ExactSol = true;
-			break;
-		}
-		alpha = parallelCalcAlpha(H, r, param_x, param_y, A, step_count, Ahh, n, m, num_threads);
-		accuracy = 0;
-		for (int j = 1; j < m; j++) {
-			for (int i = 1; i < n; i++) {
-				v_old = V[j][i];
-				V[j][i] = v_old + alpha * H[j][i];
-				eps_curr = abs(V[j][i] - v_old);
-				if (eps_curr > accuracy) {
-					accuracy = eps_curr;
-				}
-			}
-		}
+	progressForm->progressBar1->Maximum = parameters.maxSteps;
+	FormProgressSink progress(progressForm, parameters.maxSteps);
 
-		step_count++;
-		if (step_count % progressStep == 0) {
-			progressForm->progressBar1->Value = step_count;
-		}
-	} while ((accuracy > eps) && (step_count < max_step));
-	parallelruntime = omp_get_wtime() - parallelruntime;
+	SolverResult result = SolveParallel(parameters, progress);
 
-	progressForm->progressBar1->Value = max_step;
+	progressForm->progressBar1->Value = parameters.maxSteps;
 
-	if (ExactSol) {
+	if (result.exactSolution) {
 		String^ mess = L"Норма невязки меньше параметра 1e-13\n Считается, что найдено точное решение разностной схемы";
 		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
 	}
-	else
-	{
-		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads);
-		Disc_max = ChebyshevNorma(r);
-	}
-	
-
-
-	double error = calcError(V, h, k, a, c);
-
-	double slaeAccuracySolution = getSLAEAccuracySolution(Disc_max, h, k, n, m);
 
 	// Out 
 
@@ -1228,39 +1123,31 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 	label25->Visible = true;
 	label29->Visible = true;
 
+	parallelStepCount = result.stepCount;
+	parallelAccuracy = result.accuracy;
+	parallelDiscMax = result.discMax;
+	parallelError = result.error;
+	parallelRuntime = result.runtime;
 
-	parallelStepCount = step_count;
-	parallelAccuracy = accuracy;
-	parallelDiscMax = Disc_max;
-	parallelError = error;
-	parallelRuntime = parallelruntime;
+	label21->Text = Convert::ToString(result.stepCount);
+	label22->Text = Convert::ToString(trimTail(result.accuracy, 4, 1));
+	label23->Text = Convert::ToString(trimTail(result.error, 4, 1));
+	label24->Text = Convert::ToString(trimTail(result.discMax, 4, 1));
+	label25->Text = Convert::ToString(result.runtime);
+	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, 4, 1));
 
-	label21->Text = Convert::ToString(step_count);
-	label22->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
-	label23->Text = Convert::ToString(_trim_tail(error, 4, 1));
-	label24->Text = Convert::ToString(_trim_tail(Disc_max, 4, 1));
-	label25->Text = Convert::ToString(parallelruntime);
-	label29->Text = Convert::ToString(_trim_tail(slaeAccuracySolution, 4, 1));
-
-	CreateChartDataGridView(dataGridView2, V, n, m, a, c, h, k);
+	CreateChartDataGridView(dataGridView2, result.V, parameters.n, parameters.m,
+		parameters.a, parameters.c, parameters.h(), parameters.k());
 
 	parallelPlotTitle = L"График численного решения для параллельного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
 
-	double v_new;
-	ofstream outfile(GeneratedFilePath("out_parallel.txt"));
-	for (int j = 0; j < m + 1; j++) {
-		for (int i = 0; i < n + 1; i++) {
-			v_new = V[j][i];
-			double p = a + i * h;
-			double e = c + j * k;
-			outfile << p << "\t" << e << "\t" << v_new << "\n";
-		}
-	}
+	WriteSolutionFile(result.V, "out_parallel.txt", parameters);
 
 	progressForm->Hide();
-		
-	DisplayParallelAlgorithmResultOnMessageBox(step_count, accuracy, Disc_max, error, parallelruntime);
+
+	DisplayParallelAlgorithmResultOnMessageBox(result.stepCount, result.accuracy,
+		result.discMax, result.error, result.runtime);
 }
 
 
