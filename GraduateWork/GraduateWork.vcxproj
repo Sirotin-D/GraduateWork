@@ -95,6 +95,7 @@
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="core\SerialAlgorithm.h" />
+    <ClInclude Include="ui\SolutionGridView.h" />
     <ClInclude Include="core\Solver.h" />
   </ItemGroup>
   <ItemGroup>

@@ -4,6 +4,7 @@
 #include "ProgressForm.h"
 #include "PlotLauncher.h"
 #include "FormProgressSink.h"
+#include "SolutionGridView.h"
 #include <string>
 #include <msclr/marshal_cppstd.h>
 namespace GraduateWork {
@@ -28,6 +29,8 @@ namespace GraduateWork {
 		double serialAccuracy = 0, serialDiscMax = 0, serialError = 0, serialRuntime = 0;
 		int parallelStepCount = 0;
 		double parallelAccuracy = 0, parallelDiscMax = 0, parallelError = 0, parallelRuntime = 0;
+		SolutionGridView^ serialGrid;
+		SolutionGridView^ parallelGrid;
 		literal int ResultDigits = 4;
 		literal String^ SerialAlgorithmName = L"Последовательный";
 		literal String^ ParallelAlgorithmName = L"Параллельный";
@@ -35,6 +38,8 @@ namespace GraduateWork {
 		MyForm(void)
 		{
 			InitializeComponent();
+			serialGrid = gcnew SolutionGridView(dataGridView1);
+			parallelGrid = gcnew SolutionGridView(dataGridView2);
 			//
 			//TODO: добавьте код конструктора
 			//
@@ -201,14 +206,17 @@ namespace GraduateWork {
 			// 
 			// dataGridView2
 			// 
-			this->dataGridView2->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::AllCells;
-			this->dataGridView2->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::AllCells;
+			this->dataGridView2->AllowUserToAddRows = false;
+			this->dataGridView2->AllowUserToDeleteRows = false;
+			this->dataGridView2->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::None;
+			this->dataGridView2->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::None;
 			this->dataGridView2->BackgroundColor = System::Drawing::SystemColors::ActiveCaption;
 			this->dataGridView2->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
 			this->dataGridView2->ColumnHeadersVisible = false;
 			this->dataGridView2->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9));
 			this->dataGridView2->Location = System::Drawing::Point(13, 21);
 			this->dataGridView2->Name = L"dataGridView2";
+			this->dataGridView2->ReadOnly = true;
 			this->dataGridView2->RowHeadersVisible = false;
 			this->dataGridView2->Size = System::Drawing::Size(840, 270);
 			this->dataGridView2->TabIndex = 1;
@@ -229,8 +237,8 @@ namespace GraduateWork {
 			// 
 			this->dataGridView1->AllowUserToAddRows = false;
 			this->dataGridView1->AllowUserToDeleteRows = false;
-			this->dataGridView1->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::AllCells;
-			this->dataGridView1->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::AllCells;
+			this->dataGridView1->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::None;
+			this->dataGridView1->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::None;
 			this->dataGridView1->BackgroundColor = System::Drawing::Color::RosyBrown;
 			this->dataGridView1->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
 			this->dataGridView1->ColumnHeadersVisible = false;
@@ -920,37 +928,6 @@ namespace GraduateWork {
 		resultMessage->label1->Text = message;
 	}
 
-	private: void CreateChartDataGridView(System::Windows::Forms::DataGridView^ dataGridView, matrix& V, size_t n, size_t m, int a, int c, double h, double k) {
-		dataGridView->Rows->Clear();
-
-		dataGridView->RowCount = m + 3;
-		dataGridView->ColumnCount = n + 3;
-
-		for (int i = n, col = 2; i >= 0; i--, col++) {
-			dataGridView->Rows[0]->Cells[col]->Style->BackColor = Color::PaleVioletRed;
-			dataGridView->Rows[1]->Cells[i + 2]->Style->BackColor = Color::PaleVioletRed;
-			dataGridView->Rows[0]->Cells[col]->Value = Convert::ToString(n - i);
-			dataGridView->Rows[1]->Cells[i + 2]->Value = floor((a + i * h) * 1000) / 1000;
-		}
-
-		for (int i = m, row = 2; i >= 0; i--, row++) {
-			dataGridView->Rows[row]->Cells[0]->Style->BackColor = System::Drawing::SystemColors::GradientInactiveCaption;
-			dataGridView->Rows[row]->Cells[1]->Style->BackColor = System::Drawing::SystemColors::GradientInactiveCaption;
-			dataGridView->Rows[row]->Cells[0]->Value = i;
-			dataGridView->Rows[row]->Cells[1]->Value = floor((c + i * k) * 1000) / 1000;
-		}
-
-		dataGridView->Rows[1]->Cells[0]->Value = Convert::ToString("j");
-		dataGridView->Rows[0]->Cells[1]->Value = Convert::ToString("i");
-		dataGridView->Rows[1]->Cells[1]->Value = Convert::ToString("Y / X");
-
-		for (int i = m + 2, k = 0; i > 1; i--, k++) {
-			for (int j = 2, p = 0; j < n + 3; j++, p++) {
-				dataGridView->Rows[i]->Cells[j]->Style->BackColor = Color::LightGreen;
-				dataGridView->Rows[i]->Cells[j]->Value = ceil(V[k][p] * 1000) / 1000;
-			}
-		}
-	}
 
 	private: void enableButtons(System::Windows::Forms::Button^ summaryButton, System::Windows::Forms::Button^ plotButton) {
 		if (!summaryButton->Enabled) {
@@ -1006,8 +983,7 @@ private: System::Void runSerialButtonClicked(System::Object^ sender, System::Eve
 	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
 
 	progressForm->SetStatus(L"Построение таблицы");
-	CreateChartDataGridView(dataGridView1, result.V, parameters.n, parameters.m,
-		parameters.a, parameters.c, parameters.h(), parameters.k());
+	serialGrid->Show(result.V, parameters);
 
 	serialPlotTitle = L"График численного решения для последовательного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
@@ -1065,8 +1041,7 @@ private: System::Void runParallelButtonClicked(System::Object^ sender, System::E
 	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
 
 	progressForm->SetStatus(L"Построение таблицы");
-	CreateChartDataGridView(dataGridView2, result.V, parameters.n, parameters.m,
-		parameters.a, parameters.c, parameters.h(), parameters.k());
+	parallelGrid->Show(result.V, parameters);
 
 	parallelPlotTitle = L"График численного решения для параллельного алгоритма\n"
 		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
