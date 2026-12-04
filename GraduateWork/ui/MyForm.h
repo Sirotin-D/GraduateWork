@@ -1020,6 +1020,11 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	progressForm->Show();
 	progressForm->progressBar1->Value = 0;
 	progressForm->progressBar1->Maximum = max_step;
+	// The bar can show no more positions than it has pixels, so move it no
+	// more often than that. Finer steps redraw the same picture, and they do
+	// it inside the loop this run reports as its time.
+	const int progressStep = max_step / progressForm->progressBar1->Width > 0
+		? max_step / progressForm->progressBar1->Width : 1;
 	auto start = chrono::high_resolution_clock::now();
 	do
 	{
@@ -1046,7 +1051,9 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 		}
 
 		step_count++;
-		progressForm->progressBar1->Value++;
+		if (step_count % progressStep == 0) {
+			progressForm->progressBar1->Value = step_count;
+		}
 	} while ((accuracy > eps) && (step_count < max_step));
 	auto end = chrono::high_resolution_clock::now();
 
@@ -1158,6 +1165,11 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 	progressForm->Show();
 	progressForm->progressBar1->Value = 0;
 	progressForm->progressBar1->Maximum = max_step;
+	// The bar can show no more positions than it has pixels, so move it no
+	// more often than that. Finer steps redraw the same picture, and they do
+	// it inside the loop this run reports as its time.
+	const int progressStep = max_step / progressForm->progressBar1->Width > 0
+		? max_step / progressForm->progressBar1->Width : 1;
 	size_t num_threads = Convert::ToInt32(numericUpDown5->Text);
 	double parallelruntime = omp_get_wtime();
 	do
@@ -1183,7 +1195,9 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 		}
 
 		step_count++;
-		progressForm->progressBar1->Value++;
+		if (step_count % progressStep == 0) {
+			progressForm->progressBar1->Value = step_count;
+		}
 	} while ((accuracy > eps) && (step_count < max_step));
 	parallelruntime = omp_get_wtime() - parallelruntime;
 

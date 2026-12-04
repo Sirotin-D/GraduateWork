@@ -60,7 +60,6 @@ namespace GraduateWork {
 			this->progressBar1->Maximum = 20000;
 			this->progressBar1->Name = L"progressBar1";
 			this->progressBar1->Size = System::Drawing::Size(450, 25);
-			this->progressBar1->Step = 5;
 			this->progressBar1->TabIndex = 0;
 			// 
 			// ProgressForm
