@@ -28,6 +28,9 @@ namespace GraduateWork {
 		double serialAccuracy = 0, serialDiscMax = 0, serialError = 0, serialRuntime = 0;
 		int parallelStepCount = 0;
 		double parallelAccuracy = 0, parallelDiscMax = 0, parallelError = 0, parallelRuntime = 0;
+		literal int ResultDigits = 4;
+		literal String^ SerialAlgorithmName = L"Последовательный";
+		literal String^ ParallelAlgorithmName = L"Параллельный";
 	public:
 		MyForm(void)
 		{
@@ -881,7 +884,7 @@ namespace GraduateWork {
 		}
 	}
 
-	private: static double trimTail(const double p_value, const int p_decimal_places, const int p_make_round) { // value, 4, 1
+	private: static double trimTail(const double p_value, const int p_decimal_places) {
 		double exponent = round(log10(fabs(p_value)));
 
 		double res = p_value * pow(10, -exponent);
@@ -895,39 +898,26 @@ namespace GraduateWork {
 			exponent += 1;
 		}
 
-		if (p_make_round != 0) {
-			res = round(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
-		}
-		else {
-			res = trunc(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
-		}
+		res = round(res * pow(10, p_decimal_places)) / pow(10, p_decimal_places);
 
 		res = res * pow(10, exponent);
 		return res;
 	}
 
-	private: void DisplayResultOnMessageBox(String^ algorithm, String^ accuracyGap, int digits,
+	private: void DisplayResultOnMessageBox(String^ algorithm,
 		int stepcount, double accuracy, double discMax, double error, double runtime) {
 		String^ message = algorithm + L" алгоритм завершил работу\n\n";
 		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
 		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
 		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода =" + accuracyGap + trimTail(accuracy, digits, 1) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, digits, 1) + "\n\n";
-		message += L"Общая погрешность задачи: " + trimTail(error, digits, 1) + "\n\n";
+		message += L"Достигнутая точность метода = " + trimTail(accuracy, ResultDigits) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, ResultDigits) + "\n\n";
+		message += L"Общая погрешность задачи: " + trimTail(error, ResultDigits) + "\n\n";
 		message += L"Общее время выполнения итерационного процесса: \n" + runtime + L" секунд\n\n";
 
 		resultMessage->Show();
 		resultMessage->label1->Text = message;
-	}
-
-	private: void DisplaySerialAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double serialtime) {
-		DisplayResultOnMessageBox(L"Последовательный", L"  ", 3, stepcount, accuracy, discMax, error, serialtime);
-	}
-
-	private: void DisplayParallelAlgorithmResultOnMessageBox(int stepcount, double accuracy, double discMax, double error, double paralleltime) {
-		DisplayResultOnMessageBox(L"Параллельный", L" ", 4, stepcount, accuracy, discMax, error, paralleltime);
 	}
 
 	private: void CreateChartDataGridView(System::Windows::Forms::DataGridView^ dataGridView, matrix& V, size_t n, size_t m, int a, int c, double h, double k) {
@@ -1009,11 +999,11 @@ private: System::Void runSerialButtonClicked(System::Object^ sender, System::Eve
 	serialRuntime = result.runtime;
 
 	label16->Text = Convert::ToString(result.stepCount);
-	label17->Text = Convert::ToString(trimTail(result.accuracy, 3, 1));
-	label18->Text = Convert::ToString(trimTail(result.error, 3, 1));
-	label19->Text = Convert::ToString(trimTail(result.discMax, 3, 1));
+	label17->Text = Convert::ToString(trimTail(result.accuracy, ResultDigits));
+	label18->Text = Convert::ToString(trimTail(result.error, ResultDigits));
+	label19->Text = Convert::ToString(trimTail(result.discMax, ResultDigits));
 	label20->Text = Convert::ToString(result.runtime);
-	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, 3, 1));
+	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
 
 	progressForm->SetStatus(L"Построение таблицы");
 	CreateChartDataGridView(dataGridView1, result.V, parameters.n, parameters.m,
@@ -1026,7 +1016,7 @@ private: System::Void runSerialButtonClicked(System::Object^ sender, System::Eve
 
 	progressForm->Hide();
 
-	DisplaySerialAlgorithmResultOnMessageBox(result.stepCount, result.accuracy,
+	DisplayResultOnMessageBox(SerialAlgorithmName, result.stepCount, result.accuracy,
 		result.discMax, result.error, result.runtime);
 }
 
@@ -1068,11 +1058,11 @@ private: System::Void runParallelButtonClicked(System::Object^ sender, System::E
 	parallelRuntime = result.runtime;
 
 	label21->Text = Convert::ToString(result.stepCount);
-	label22->Text = Convert::ToString(trimTail(result.accuracy, 4, 1));
-	label23->Text = Convert::ToString(trimTail(result.error, 4, 1));
-	label24->Text = Convert::ToString(trimTail(result.discMax, 4, 1));
+	label22->Text = Convert::ToString(trimTail(result.accuracy, ResultDigits));
+	label23->Text = Convert::ToString(trimTail(result.error, ResultDigits));
+	label24->Text = Convert::ToString(trimTail(result.discMax, ResultDigits));
 	label25->Text = Convert::ToString(result.runtime);
-	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, 4, 1));
+	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
 
 	progressForm->SetStatus(L"Построение таблицы");
 	CreateChartDataGridView(dataGridView2, result.V, parameters.n, parameters.m,
@@ -1085,19 +1075,19 @@ private: System::Void runParallelButtonClicked(System::Object^ sender, System::E
 
 	progressForm->Hide();
 
-	DisplayParallelAlgorithmResultOnMessageBox(result.stepCount, result.accuracy,
+	DisplayResultOnMessageBox(ParallelAlgorithmName, result.stepCount, result.accuracy,
 		result.discMax, result.error, result.runtime);
 }
 
 
 private: System::Void serialSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-	DisplaySerialAlgorithmResultOnMessageBox(serialStepCount, serialAccuracy, serialDiscMax, serialError, serialRuntime);
+	DisplayResultOnMessageBox(SerialAlgorithmName, serialStepCount, serialAccuracy, serialDiscMax, serialError, serialRuntime);
 }
 private: System::Void serialPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out.txt", serialPlotTitle);
 }
 private: System::Void parallelSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-	DisplayParallelAlgorithmResultOnMessageBox(parallelStepCount, parallelAccuracy, parallelDiscMax, parallelError, parallelRuntime);
+	DisplayResultOnMessageBox(ParallelAlgorithmName, parallelStepCount, parallelAccuracy, parallelDiscMax, parallelError, parallelRuntime);
 }
 private: System::Void parallelPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out_parallel.txt", parallelPlotTitle);
