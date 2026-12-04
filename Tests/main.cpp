@@ -81,6 +81,36 @@ namespace {
 		return worst;
 	}
 
+	matrix filled(size_t rows, size_t columns, double seed)
+	{
+		matrix values;
+		values.assign(rows, std::vector<double>(columns));
+		for (size_t j = 0; j < rows; j++) {
+			for (size_t i = 0; i < columns; i++) {
+				values[j][i] = std::sin(seed + 0.37 * double(j) + 0.11 * double(i));
+			}
+		}
+		return values;
+	}
+
+	matrix smallH()
+	{
+		return matrix{
+			{ 0.0, 0.0, 0.0, 0.0 },
+			{ 0.0, 1.0, 2.0, 0.0 },
+			{ 0.0, 3.0, 4.0, 0.0 },
+			{ 0.0, 0.0, 0.0, 0.0 } };
+	}
+
+	matrix smallR()
+	{
+		return matrix{
+			{ 0.0, 0.0, 0.0, 0.0 },
+			{ 0.0, 5.0, 6.0, 0.0 },
+			{ 0.0, 7.0, 8.0, 0.0 },
+			{ 0.0, 0.0, 0.0, 0.0 } };
+	}
+
 	struct OperatorConstants {
 		double param_x;
 		double param_y;
@@ -123,13 +153,14 @@ namespace {
 
 	double residualNormOfTheExactSolution(size_t n, size_t m)
 	{
+		SerialAlgorithm algorithm(1);
 		SolverParameters parameters = makeParameters(n, m, 1e-12, 1, 1);
 		OperatorConstants constants = operatorConstants(parameters);
 		matrix V = exactSolutionOnGrid(parameters);
 		matrix r;
 		r.assign(m + 1, std::vector<double>(n + 1, 0.0));
-		calcDiscreapancy(r, V, constants.param_x, constants.param_y, constants.A,
-			parameters.a, parameters.b, parameters.c, parameters.d, n, m);
+		algorithm.calcDiscrepancy(r, V, constants.A, constants.param_x, constants.param_y,
+			parameters.a, parameters.c, parameters.h(), parameters.k(), n, m);
 		return ChebyshevNorma(r);
 	}
 
@@ -194,17 +225,18 @@ namespace {
 
 	void testTheDifferenceOperatorIsSymmetric()
 	{
+		SerialAlgorithm algorithm(1);
 		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
 		OperatorConstants constants = operatorConstants(parameters);
 		matrix f = interiorField(parameters.n, parameters.m, 0.3);
 		matrix g = interiorField(parameters.n, parameters.m, 1.7);
 
-		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
+		matrix Af = algorithm.calcAh(f, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
-		matrix Ag = calcAh(g, constants.A, constants.param_x, constants.param_y,
+		matrix Ag = algorithm.calcAh(g, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
-		double left = calcAhh(Af, g, parameters.n, parameters.m);
-		double right = calcAhh(f, Ag, parameters.n, parameters.m);
+		double left = algorithm.scalarProduct(Af, g, parameters.n, parameters.m);
+		double right = algorithm.scalarProduct(f, Ag, parameters.n, parameters.m);
 
 		check("the difference operator is symmetric",
 			std::abs(left - right) <= 1e-9 * std::abs(left), describe(left, right));
@@ -212,14 +244,15 @@ namespace {
 
 	void testTheDifferenceOperatorIsPositiveDefinite()
 	{
+		SerialAlgorithm algorithm(1);
 		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
 		OperatorConstants constants = operatorConstants(parameters);
 		matrix f = interiorField(parameters.n, parameters.m, 0.3);
-		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
+		matrix Af = algorithm.calcAh(f, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 
-		double quadraticForm = calcAhh(Af, f, parameters.n, parameters.m);
-		double squaredNorm = calcAhh(f, f, parameters.n, parameters.m);
+		double quadraticForm = algorithm.scalarProduct(Af, f, parameters.n, parameters.m);
+		double squaredNorm = algorithm.scalarProduct(f, f, parameters.n, parameters.m);
 		double lambdaMin = getLambdaMin(parameters.h(), parameters.k(), parameters.n, parameters.m);
 
 		check("the quadratic form is positive", quadraticForm > 0.0, describe(0.0, quadraticForm));
@@ -229,10 +262,10 @@ namespace {
 
 		matrix zero;
 		zero.assign(parameters.m + 1, std::vector<double>(parameters.n + 1, 0.0));
-		matrix Azero = calcAh(zero, constants.A, constants.param_x, constants.param_y,
+		matrix Azero = algorithm.calcAh(zero, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 		checkClose("the quadratic form of a zero field is zero",
-			0.0, calcAhh(Azero, zero, parameters.n, parameters.m), 0.0);
+			0.0, algorithm.scalarProduct(Azero, zero, parameters.n, parameters.m), 0.0);
 	}
 
 	void testTheResidualOfTheExactSolutionIsSecondOrder()
@@ -260,6 +293,139 @@ namespace {
 			coarse / middle >= 3.6 && coarse / middle <= 4.4, describe(4.0, coarse / middle));
 		check("halving the step quarters the error again",
 			middle / fine >= 3.6 && middle / fine <= 4.4, describe(4.0, middle / fine));
+	}
+
+	void testScalarProductCoversTheInteriorOnly()
+	{
+		SerialAlgorithm algorithm(1);
+		matrix left = smallH();
+		matrix right = smallR();
+		right[0][0] = 1000.0;
+		right[3][3] = 1000.0;
+
+		checkClose("the scalar product sums the interior nodes",
+			70.0, algorithm.scalarProduct(left, right, 3, 3), 0.0);
+	}
+
+	void testCalcAhAppliesTheDifferenceOperator()
+	{
+		SerialAlgorithm algorithm(1);
+		matrix H = smallH();
+		matrix Ah = algorithm.calcAh(H, 12.0, -0.25, -0.5, 3, 3);
+
+		checkClose("calcAh at the first interior node", -2.0, Ah[1][1], 0.0);
+		checkClose("calcAh at the second interior node", 12.0, Ah[1][2], 0.0);
+		checkClose("calcAh at the third interior node", 18.0, Ah[2][1], 0.0);
+		checkClose("calcAh at the fourth interior node", 32.0, Ah[2][2], 0.0);
+		checkClose("calcAh leaves the boundary at zero", 0.0, Ah[0][1], 0.0);
+	}
+
+	void testCalcAhhIsTheOperatorAppliedToTheDirection()
+	{
+		SerialAlgorithm algorithm(1);
+		matrix H = smallH();
+
+		checkClose("calcAhh pairs A h with h",
+			204.0, algorithm.calcAhh(H, 12.0, -0.25, -0.5, 3, 3), 0.0);
+	}
+
+	void testCalcBettaDividesByThePreviousAhh()
+	{
+		SerialAlgorithm algorithm(1);
+		matrix H = smallH();
+		matrix r = smallR();
+
+		checkClose("betta is the operator pairing over the previous Ahh",
+			111.0, algorithm.calcBetta(H, r, 12.0, -0.25, -0.5, 4.0, 3, 3), 0.0);
+	}
+
+	void testCalcAlphaIsTheNegatedResidualPairing()
+	{
+		SerialAlgorithm algorithm(1);
+		matrix H = smallH();
+		matrix r = smallR();
+
+		checkClose("alpha is minus the residual pairing over Ahh",
+			-8.75, algorithm.calcAlpha(r, H, 8.0, 3, 3), 0.0);
+	}
+
+	void testCalcHCombinesTheResidualAndThePreviousDirection()
+	{
+		SerialAlgorithm algorithm(1);
+		matrix H = smallH();
+		matrix r = smallR();
+		algorithm.calcH(H, r, 2.0, 3, 3);
+
+		checkClose("the new direction at the first interior node", -3.0, H[1][1], 0.0);
+		checkClose("the new direction at the second interior node", -2.0, H[1][2], 0.0);
+		checkClose("the new direction at the third interior node", -1.0, H[2][1], 0.0);
+		checkClose("the new direction at the fourth interior node", 0.0, H[2][2], 0.0);
+		checkClose("calcH leaves the boundary untouched", 0.0, H[0][1], 0.0);
+	}
+
+	void testCalcDiscrepancyAddsTheRightSide()
+	{
+		SerialAlgorithm algorithm(1);
+		SolverParameters parameters = makeParameters(3, 3, 1e-7, 1000, 1);
+		double h = parameters.h();
+		double k = parameters.k();
+		double A = 12.0;
+
+		matrix V;
+		V.assign(4, std::vector<double>(4));
+		matrix r;
+		r.assign(4, std::vector<double>(4, 99.0));
+
+		algorithm.calcDiscrepancy(r, V, A, -0.25, -0.5, parameters.a, parameters.c, h, k, 3, 3);
+
+		checkClose("an empty grid leaves only the right side",
+			RightSide(parameters.a + h, parameters.c + k), r[1][1], 0.0);
+		checkClose("calcDiscrepancy leaves the boundary untouched", 99.0, r[0][0], 0.0);
+		checkClose("calcDiscrepancy leaves the far boundary untouched", 99.0, r[3][3], 0.0);
+	}
+
+	void testBothImplementationsComputeTheSameFormulas()
+	{
+		SerialAlgorithm serial(4);
+		ParallelAlgorithm parallel(4);
+
+		const size_t n = 31, m = 23;
+		matrix H = filled(m + 1, n + 1, 0.3);
+		matrix r = filled(m + 1, n + 1, 1.7);
+		matrix V = filled(m + 1, n + 1, 2.9);
+		double A = 12.0, param_x = -0.25, param_y = -0.5;
+
+		check("both implementations apply the same difference operator",
+			serial.calcAh(H, A, param_x, param_y, n, m) == parallel.calcAh(H, A, param_x, param_y, n, m));
+
+		checkClose("both implementations compute the same scalar product",
+			serial.scalarProduct(H, r, n, m), parallel.scalarProduct(H, r, n, m), 1e-9);
+
+		checkClose("both implementations compute the same Ahh",
+			serial.calcAhh(H, A, param_x, param_y, n, m),
+			parallel.calcAhh(H, A, param_x, param_y, n, m), 1e-9);
+
+		checkClose("both implementations compute the same betta",
+			serial.calcBetta(H, r, A, param_x, param_y, 3.5, n, m),
+			parallel.calcBetta(H, r, A, param_x, param_y, 3.5, n, m), 1e-9);
+
+		checkClose("both implementations compute the same alpha",
+			serial.calcAlpha(r, H, 3.5, n, m), parallel.calcAlpha(r, H, 3.5, n, m), 1e-9);
+
+		matrix serialH = H;
+		matrix parallelH = H;
+		serial.calcH(serialH, r, 2.0, n, m);
+		parallel.calcH(parallelH, r, 2.0, n, m);
+		check("both implementations build the same direction", serialH == parallelH);
+
+		SolverParameters parameters = makeParameters(n, m, 1e-7, 1000, 4);
+		matrix serialR = r;
+		matrix parallelR = r;
+		serial.calcDiscrepancy(serialR, V, A, param_x, param_y, parameters.a, parameters.c,
+			parameters.h(), parameters.k(), n, m);
+		parallel.calcDiscrepancy(parallelR, V, A, param_x, param_y, parameters.a, parameters.c,
+			parameters.h(), parameters.k(), n, m);
+		check("both implementations build the same residual", serialR == parallelR);
 	}
 
 	void testBordersComeFromTheBoundaryFunctions()
@@ -498,6 +664,14 @@ int main()
 	testTheDifferenceOperatorIsPositiveDefinite();
 	testTheResidualOfTheExactSolutionIsSecondOrder();
 	testTheSolverErrorIsSecondOrder();
+	testScalarProductCoversTheInteriorOnly();
+	testCalcAhAppliesTheDifferenceOperator();
+	testCalcAhhIsTheOperatorAppliedToTheDirection();
+	testCalcBettaDividesByThePreviousAhh();
+	testCalcAlphaIsTheNegatedResidualPairing();
+	testCalcHCombinesTheResidualAndThePreviousDirection();
+	testCalcDiscrepancyAddsTheRightSide();
+	testBothImplementationsComputeTheSameFormulas();
 	testBordersComeFromTheBoundaryFunctions();
 	testChebyshevNormaTakesTheLargestAbsoluteValue();
 	testErrorIsTheLargestDeviationFromTheExactSolution();

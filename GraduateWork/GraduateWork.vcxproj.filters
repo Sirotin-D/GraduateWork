@@ -20,6 +20,9 @@
     <ClInclude Include="core\GeneralFunctions.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\Algorithm.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\SerialAlgorithm.h">
       <Filter>Core</Filter>
     </ClInclude>

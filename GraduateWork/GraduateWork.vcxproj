@@ -80,6 +80,7 @@
     <ClCompile Include="ui\MainForm.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="core\Algorithm.h" />
     <ClInclude Include="ui\AlgorithmView.h" />
     <ClInclude Include="ui\FormProgressSink.h" />
     <ClInclude Include="core\GeneralFunctions.h" />
