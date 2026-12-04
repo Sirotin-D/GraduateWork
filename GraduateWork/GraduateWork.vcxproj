@@ -81,12 +81,15 @@
     <ClCompile Include="ui\ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ui\AlgorithmResultPanel.h" />
+    <ClInclude Include="ui\AlgorithmRunPanel.h" />
     <ClInclude Include="ui\AlgorithmView.h" />
     <ClInclude Include="ui\FormProgressSink.h" />
     <ClInclude Include="core\GeneralFunctions.h" />
     <ClInclude Include="ui\MyForm.h">
       <FileType>CppForm</FileType>
     </ClInclude>
+    <ClInclude Include="ui\NumberFormat.h" />
     <ClInclude Include="core\ParallelAlgorithm.h" />
     <ClInclude Include="ui\PlotLauncher.h" />
     <ClInclude Include="ui\ProgressForm.h">
@@ -96,7 +99,7 @@
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="core\SerialAlgorithm.h" />
-    <ClInclude Include="ui\SolutionGridView.h" />
+    <ClInclude Include="ui\SolutionGridPanel.h" />
     <ClInclude Include="core\Solver.h" />
   </ItemGroup>
   <ItemGroup>

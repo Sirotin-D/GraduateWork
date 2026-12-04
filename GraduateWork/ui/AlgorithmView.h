@@ -1,5 +1,7 @@
 #pragma once
-#include "SolutionGridView.h"
+#include "AlgorithmRunPanel.h"
+#include "AlgorithmResultPanel.h"
+#include "SolutionGridPanel.h"
 
 namespace GraduateWork {
 
@@ -10,22 +12,15 @@ namespace GraduateWork {
 	{
 	public:
 		AlgorithmView(String^ name, bool parallel, String^ fileName, String^ plotTitlePrefix,
-			Label^ stepsLabel, Label^ accuracyLabel, Label^ errorLabel, Label^ discMaxLabel,
-			Label^ runtimeLabel, Label^ slaeAccuracyLabel,
-			DataGridView^ dataGridView, Button^ summaryButton, Button^ plotButton)
+			AlgorithmRunPanel^ runPanel, AlgorithmResultPanel^ resultPanel,
+			SolutionGridPanel^ gridPanel)
 			: Name(name),
 			IsParallel(parallel),
 			FileName(fileName),
 			PlotTitlePrefix(plotTitlePrefix),
-			StepsLabel(stepsLabel),
-			AccuracyLabel(accuracyLabel),
-			ErrorLabel(errorLabel),
-			DiscMaxLabel(discMaxLabel),
-			RuntimeLabel(runtimeLabel),
-			SlaeAccuracyLabel(slaeAccuracyLabel),
-			Grid(gcnew SolutionGridView(dataGridView)),
-			SummaryButton(summaryButton),
-			PlotButton(plotButton),
+			RunPanel(runPanel),
+			ResultPanel(resultPanel),
+			GridPanel(gridPanel),
 			PlotTitle(String::Empty)
 		{
 		}
@@ -35,16 +30,9 @@ namespace GraduateWork {
 		String^ FileName;
 		String^ PlotTitlePrefix;
 
-		Label^ StepsLabel;
-		Label^ AccuracyLabel;
-		Label^ ErrorLabel;
-		Label^ DiscMaxLabel;
-		Label^ RuntimeLabel;
-		Label^ SlaeAccuracyLabel;
-
-		SolutionGridView^ Grid;
-		Button^ SummaryButton;
-		Button^ PlotButton;
+		AlgorithmRunPanel^ RunPanel;
+		AlgorithmResultPanel^ ResultPanel;
+		SolutionGridPanel^ GridPanel;
 
 		int StepCount;
 		double Accuracy;

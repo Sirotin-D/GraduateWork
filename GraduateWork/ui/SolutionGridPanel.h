@@ -7,21 +7,53 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
 
-	ref class SolutionGridView
+	public ref class SolutionGridPanel : public System::Windows::Forms::GroupBox
 	{
 	public:
-		SolutionGridView(DataGridView^ dataGridView) : grid(dataGridView)
+		SolutionGridPanel()
 		{
-			grid->VirtualMode = true;
+			grid = gcnew DataGridView();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(grid))->BeginInit();
 			grid->AllowUserToAddRows = false;
 			grid->AllowUserToDeleteRows = false;
-			grid->ReadOnly = true;
+			grid->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::None;
+			grid->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::None;
+			grid->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
+			grid->ColumnHeadersVisible = false;
 			grid->DefaultCellStyle->BackColor = Color::LightGreen;
+			grid->Font = gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9);
+			grid->Location = System::Drawing::Point(13, 21);
+			grid->ReadOnly = true;
+			grid->RowHeadersVisible = false;
+			grid->Size = System::Drawing::Size(840, 270);
+			grid->TabIndex = 0;
+			grid->VirtualMode = true;
 			grid->CellValueNeeded += gcnew DataGridViewCellValueEventHandler(
-				this, &SolutionGridView::SupplyCellValue);
+				this, &SolutionGridPanel::SupplyCellValue);
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(grid))->EndInit();
+
+			this->SuspendLayout();
+			this->Controls->Add(grid);
+			this->Font = gcnew System::Drawing::Font(L"Georgia", 10, FontStyle::Bold);
+			this->Size = System::Drawing::Size(860, 300);
+			this->TabStop = false;
+			this->ResumeLayout(false);
+
+			AccentColor = System::Drawing::SystemColors::Control;
 		}
 
-		void Show(const matrix& V, const SolverParameters& parameters)
+		property Color AccentColor
+		{
+			Color get() { return accent; }
+			void set(Color value)
+			{
+				accent = value;
+				this->BackColor = value;
+				grid->BackgroundColor = value;
+			}
+		}
+
+		void ShowSolution(const matrix& V, const SolverParameters& parameters)
 		{
 			int n = (int)parameters.n;
 			double h = parameters.h();
@@ -112,5 +144,6 @@ namespace GraduateWork {
 		cli::array<double>^ xValues;
 		cli::array<double>^ yValues;
 		int m;
+		Color accent;
 	};
 }

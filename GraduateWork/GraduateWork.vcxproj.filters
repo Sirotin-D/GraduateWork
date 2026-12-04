@@ -44,7 +44,16 @@
     <ClInclude Include="ui\AlgorithmView.h">
       <Filter>UI</Filter>
     </ClInclude>
-    <ClInclude Include="ui\SolutionGridView.h">
+    <ClInclude Include="ui\AlgorithmRunPanel.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\AlgorithmResultPanel.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\NumberFormat.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\SolutionGridPanel.h">
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="ui\PlotLauncher.h">
