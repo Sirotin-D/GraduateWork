@@ -50,6 +50,7 @@ namespace GraduateWork {
 		/// </summary>
 		void InitializeComponent(void)
 		{
+			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(ProgressForm::typeid));
 			this->progressBar1 = (gcnew System::Windows::Forms::ProgressBar());
 			this->SuspendLayout();
 			// 
@@ -69,8 +70,9 @@ namespace GraduateWork {
 			this->ClientSize = System::Drawing::Size(584, 95);
 			this->ControlBox = false;
 			this->Controls->Add(this->progressBar1);
+			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->Name = L"ProgressForm";
-			this->ShowIcon = false;
+			this->ShowIcon = true;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"Прогресс алгоритма";
 			this->ResumeLayout(false);

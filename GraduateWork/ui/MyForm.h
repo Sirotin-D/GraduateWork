@@ -27,6 +27,12 @@ namespace GraduateWork {
 		// names the grid the values on screen were actually computed on.
 		String^ serialPlotTitle = String::Empty;
 		String^ parallelPlotTitle = String::Empty;
+		// Results of the latest run of each algorithm. The buttons that show
+		// them read these, so no number ever has to be parsed back out of a label.
+		int serialStepCount = 0;
+		double serialAccuracy = 0, serialDiscMax = 0, serialError = 0, serialRuntime = 0;
+		int parallelStepCount = 0;
+		double parallelAccuracy = 0, parallelDiscMax = 0, parallelError = 0, parallelRuntime = 0;
 	public:
 		MyForm(void)
 		{
@@ -314,7 +320,7 @@ namespace GraduateWork {
 			this->label29->Name = L"label29";
 			this->label29->Size = System::Drawing::Size(193, 24);
 			this->label29->TabIndex = 28;
-			this->label29->Text = L"     ";
+			this->label29->Text = L"";
 			this->label29->Visible = false;
 			// 
 			// label28
@@ -336,7 +342,7 @@ namespace GraduateWork {
 			this->label25->Name = L"label25";
 			this->label25->Size = System::Drawing::Size(193, 24);
 			this->label25->TabIndex = 26;
-			this->label25->Text = L"     ";
+			this->label25->Text = L"";
 			this->label25->Visible = false;
 			// 
 			// label24
@@ -348,7 +354,7 @@ namespace GraduateWork {
 			this->label24->Name = L"label24";
 			this->label24->Size = System::Drawing::Size(193, 24);
 			this->label24->TabIndex = 25;
-			this->label24->Text = L"     ";
+			this->label24->Text = L"";
 			this->label24->Visible = false;
 			// 
 			// label23
@@ -360,7 +366,7 @@ namespace GraduateWork {
 			this->label23->Name = L"label23";
 			this->label23->Size = System::Drawing::Size(193, 24);
 			this->label23->TabIndex = 24;
-			this->label23->Text = L"     ";
+			this->label23->Text = L"";
 			this->label23->Visible = false;
 			// 
 			// label22
@@ -372,7 +378,7 @@ namespace GraduateWork {
 			this->label22->Name = L"label22";
 			this->label22->Size = System::Drawing::Size(193, 24);
 			this->label22->TabIndex = 23;
-			this->label22->Text = L"     ";
+			this->label22->Text = L"";
 			this->label22->Visible = false;
 			// 
 			// label21
@@ -384,7 +390,7 @@ namespace GraduateWork {
 			this->label21->Name = L"label21";
 			this->label21->Size = System::Drawing::Size(193, 24);
 			this->label21->TabIndex = 22;
-			this->label21->Text = L"     ";
+			this->label21->Text = L"";
 			this->label21->Visible = false;
 			// 
 			// label11
@@ -470,7 +476,7 @@ namespace GraduateWork {
 			this->label27->Name = L"label27";
 			this->label27->Size = System::Drawing::Size(193, 24);
 			this->label27->TabIndex = 27;
-			this->label27->Text = L"     ";
+			this->label27->Text = L"";
 			this->label27->Visible = false;
 			// 
 			// label26
@@ -492,7 +498,7 @@ namespace GraduateWork {
 			this->label20->Name = L"label20";
 			this->label20->Size = System::Drawing::Size(193, 24);
 			this->label20->TabIndex = 25;
-			this->label20->Text = L"     ";
+			this->label20->Text = L"";
 			this->label20->Visible = false;
 			// 
 			// label19
@@ -504,7 +510,7 @@ namespace GraduateWork {
 			this->label19->Name = L"label19";
 			this->label19->Size = System::Drawing::Size(193, 24);
 			this->label19->TabIndex = 24;
-			this->label19->Text = L"     ";
+			this->label19->Text = L"";
 			this->label19->Visible = false;
 			// 
 			// label18
@@ -516,7 +522,7 @@ namespace GraduateWork {
 			this->label18->Name = L"label18";
 			this->label18->Size = System::Drawing::Size(193, 24);
 			this->label18->TabIndex = 23;
-			this->label18->Text = L"     ";
+			this->label18->Text = L"";
 			this->label18->Visible = false;
 			// 
 			// label17
@@ -528,7 +534,7 @@ namespace GraduateWork {
 			this->label17->Name = L"label17";
 			this->label17->Size = System::Drawing::Size(193, 24);
 			this->label17->TabIndex = 22;
-			this->label17->Text = L"     ";
+			this->label17->Text = L"";
 			this->label17->Visible = false;
 			// 
 			// label16
@@ -540,7 +546,7 @@ namespace GraduateWork {
 			this->label16->Name = L"label16";
 			this->label16->Size = System::Drawing::Size(193, 24);
 			this->label16->TabIndex = 21;
-			this->label16->Text = L"     ";
+			this->label16->Text = L"";
 			this->label16->Visible = false;
 			// 
 			// label10
@@ -683,7 +689,7 @@ namespace GraduateWork {
 			this->groupBox5->Size = System::Drawing::Size(210, 190);
 			this->groupBox5->TabIndex = 12;
 			this->groupBox5->TabStop = false;
-			this->groupBox5->Text = L"Последовательный алгроитм";
+			this->groupBox5->Text = L"Последовательный алгоритм";
 			// 
 			// button4
 			// 
@@ -860,7 +866,9 @@ namespace GraduateWork {
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
 			this->ClientSize = System::Drawing::Size(1320, 916);
 			this->Controls->Add(this->tabControl1);
+			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
+			this->MaximizeBox = false;
 			this->Name = L"MyForm";
 			this->Text = L"Задача Дирихле для уравнения Пуассона. Метод сопряжённых градиентов. Последовател"
 				L"ьная и параллельная реализация";
@@ -924,9 +932,9 @@ namespace GraduateWork {
 		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
 		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода = " + accuracy + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + discMax + "\n\n";
-		message += L"Общая погрешность задачи: " + error + "\n\n";
+		message += L"Достигнутая точность метода = " + _trim_tail(accuracy, 4, 1) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + _trim_tail(discMax, 4, 1) + "\n\n";
+		message += L"Общая погрешность задачи: " + _trim_tail(error, 4, 1) + "\n\n";
 		message += L"Общее время выполнения итерационного процесса: \n" + paralleltime + L" секунд\n\n";
 
 		resultMessage->Show();
@@ -1072,6 +1080,12 @@ private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e
 	label20->Visible = true;
 	label27->Visible = true;
 
+	serialStepCount = step_count;
+	serialAccuracy = accuracy;
+	serialDiscMax = Disc_max;
+	serialError = error;
+	serialRuntime = runtime;
+
 	label16->Text = Convert::ToString(step_count);
 	label17->Text = Convert::ToString(_trim_tail(accuracy, 3, 1));
 	label18->Text = Convert::ToString(_trim_tail(error, 3, 1));
@@ -1201,6 +1215,12 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 	label29->Visible = true;
 
 
+	parallelStepCount = step_count;
+	parallelAccuracy = accuracy;
+	parallelDiscMax = Disc_max;
+	parallelError = error;
+	parallelRuntime = parallelruntime;
+
 	label21->Text = Convert::ToString(step_count);
 	label22->Text = Convert::ToString(_trim_tail(accuracy, 4, 1));
 	label23->Text = Convert::ToString(_trim_tail(error, 4, 1));
@@ -1231,13 +1251,13 @@ private: System::Void button2_Click(System::Object^ sender, System::EventArgs^ e
 
 
 private: System::Void button3_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplaySerialAlgorithmResultOnMessageBox(Convert::ToDouble(label16->Text), Convert::ToDouble(label17->Text), Convert::ToDouble(label19->Text), Convert::ToDouble(label18->Text), Convert::ToDouble(label20->Text));
+	DisplaySerialAlgorithmResultOnMessageBox(serialStepCount, serialAccuracy, serialDiscMax, serialError, serialRuntime);
 }
 private: System::Void button4_Click(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out.txt", serialPlotTitle);
 }
 private: System::Void button6_Click(System::Object^ sender, System::EventArgs^ e) {
-	DisplayParallelAlgorithmResultOnMessageBox(Convert::ToDouble(label21->Text), Convert::ToDouble(label22->Text), Convert::ToDouble(label24->Text), Convert::ToDouble(label23->Text), Convert::ToDouble(label25->Text));
+	DisplayParallelAlgorithmResultOnMessageBox(parallelStepCount, parallelAccuracy, parallelDiscMax, parallelError, parallelRuntime);
 }
 private: System::Void button7_Click(System::Object^ sender, System::EventArgs^ e) {
 	PlotLauncher::Run("out_parallel.txt", parallelPlotTitle);

@@ -84,12 +84,13 @@ namespace GraduateWork {
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
 			this->ClientSize = System::Drawing::Size(551, 444);
-			this->ControlBox = false;
+			this->ControlBox = true;
 			this->Controls->Add(this->button1);
 			this->Controls->Add(this->label1);
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->Name = L"ResultMessageBox";
 			this->Text = L"Результаты работы алгоритма";
+			this->FormClosing += gcnew System::Windows::Forms::FormClosingEventHandler(this, &ResultMessageBox::ResultMessageBox_FormClosing);
 			this->ResumeLayout(false);
 			this->PerformLayout();
 
@@ -97,6 +98,18 @@ namespace GraduateWork {
 #pragma endregion
 	private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
 		this->Hide();
+	}
+
+	/// <summary>
+	/// The owner creates this window once and reuses it, so closing it has to
+	/// hide it. Letting the close go through would dispose the window and make
+	/// the next attempt to show results throw.
+	/// </summary>
+	private: System::Void ResultMessageBox_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e) {
+		if (e->CloseReason == System::Windows::Forms::CloseReason::UserClosing) {
+			e->Cancel = true;
+			this->Hide();
+		}
 	}
 	};
 }
