@@ -7,6 +7,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "GraduateWork", "GraduateWor
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Controls", "Controls\Controls.vcxproj", "{3C5B0437-9A76-48FB-87AF-CEED8CE02CE9}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tests", "Tests\Tests.vcxproj", "{2AE0FF87-B2FF-49CC-9ED9-672C01D0B73B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -21,6 +23,10 @@ Global
 		{3C5B0437-9A76-48FB-87AF-CEED8CE02CE9}.Debug|x64.Build.0 = Debug|x64
 		{3C5B0437-9A76-48FB-87AF-CEED8CE02CE9}.Release|x64.ActiveCfg = Release|x64
 		{3C5B0437-9A76-48FB-87AF-CEED8CE02CE9}.Release|x64.Build.0 = Release|x64
+		{2AE0FF87-B2FF-49CC-9ED9-672C01D0B73B}.Debug|x64.ActiveCfg = Debug|x64
+		{2AE0FF87-B2FF-49CC-9ED9-672C01D0B73B}.Debug|x64.Build.0 = Debug|x64
+		{2AE0FF87-B2FF-49CC-9ED9-672C01D0B73B}.Release|x64.ActiveCfg = Release|x64
+		{2AE0FF87-B2FF-49CC-9ED9-672C01D0B73B}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
