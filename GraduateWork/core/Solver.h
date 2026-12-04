@@ -1,8 +1,5 @@
 #pragma once
 
-// The standard headers the core needs, pulled in ahead of the native block
-// below. Including them inside it would compile their inline code as native
-// too, while the rest of the program uses the same headers from managed code.
 #include <fstream>
 #include <vector>
 #include <iomanip>
@@ -12,47 +9,28 @@
 #include <chrono>
 #include <utility>
 
-// The numerical core is native. It names no managed type, and compiling it to
-// MSIL would leave its loops to the JIT rather than to the C++ optimiser --
-// which is the one thing this program exists to measure. Everything the core
-// needs is defined inside this block, so the algorithm headers are included
-// here rather than above.
 #pragma managed(push, off)
 
 #include "SerialAlgorithm.h"
 #include "ParallelAlgorithm.h"
 
-/// <summary>
-/// Lets a run say how far it has got without knowing what displays that.
-/// Report is called on every iteration; how often that is worth acting on
-/// depends on what the caller draws, so the caller is the one who decides.
-/// </summary>
 struct ProgressSink {
 	virtual void Report(int step) = 0;
 protected:
 	~ProgressSink() = default;
 };
 
-/// <summary>
-/// The problem as the input fields state it. The grid steps stay derived
-/// instead of stored, so no caller can hand in a step that disagrees with
-/// the number of divisions it came from.
-/// </summary>
 struct SolverParameters {
 	size_t n = 0, m = 0;
 	int a = -1, b = 1, c = -1, d = 1;
 	int maxSteps = 0;
 	double eps = 0;
-	size_t threads = 1;   // the serial solver ignores this
+	size_t threads = 1;
 
 	double h() const { return (b - a) / (double)n; }
 	double k() const { return (d - c) / (double)m; }
 };
 
-/// <summary>
-/// Everything a finished run has to say. The runtime covers the iteration
-/// loop alone: the discrepancy taken afterwards is reporting, not solving.
-/// </summary>
 struct SolverResult {
 	matrix V;
 	int stepCount = 0;

@@ -5,12 +5,6 @@
 
 namespace GraduateWork {
 
-	/// <summary>
-	/// Drives the progress bar on behalf of a run that knows nothing about
-	/// forms. The bar can show no more positions than it has pixels, so how
-	/// often a step is worth drawing is decided here, where that width is
-	/// known, rather than inside the loop the run reports as its time.
-	/// </summary>
 	class FormProgressSink : public ProgressSink {
 	public:
 		FormProgressSink(ProgressForm^ progressForm, int maxStep)

@@ -100,11 +100,6 @@ namespace GraduateWork {
 		this->Hide();
 	}
 
-	/// <summary>
-	/// The owner creates this window once and reuses it, so closing it has to
-	/// hide it. Letting the close go through would dispose the window and make
-	/// the next attempt to show results throw.
-	/// </summary>
 	private: System::Void ResultMessageBox_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e) {
 		if (e->CloseReason == System::Windows::Forms::CloseReason::UserClosing) {
 			e->Cancel = true;

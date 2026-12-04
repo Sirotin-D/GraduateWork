@@ -22,12 +22,8 @@ namespace GraduateWork {
 	{
 		ResultMessageBox^ resultMessage = gcnew ResultMessageBox;
 		ProgressForm^ progressForm = gcnew ProgressForm;
-		// Captured when a run writes its data file, so that a plot title always
-		// names the grid the values on screen were actually computed on.
 		String^ serialPlotTitle = String::Empty;
 		String^ parallelPlotTitle = String::Empty;
-		// Results of the latest run of each algorithm. The buttons that show
-		// them read these, so no number ever has to be parsed back out of a label.
 		int serialStepCount = 0;
 		double serialAccuracy = 0, serialDiscMax = 0, serialError = 0, serialRuntime = 0;
 		int parallelStepCount = 0;
@@ -897,20 +893,12 @@ namespace GraduateWork {
 		}
 #pragma endregion
 
-	/// <summary>
-	/// Places a file in the folder the application generates its data in. The
-	/// folder is created on demand, since a clean removes it.
-	/// </summary>
 	private: static std::string GeneratedFilePath(const std::string& fileName)
 	{
 		return msclr::interop::marshal_as<std::string>(PlotLauncher::GeneratedDirectory())
 			+ "\\" + fileName;
 	}
 
-	/// <summary>
-	/// The problem as the input fields state it. Both algorithms read the same
-	/// fields, and the grid bounds are fixed by the task rather than entered.
-	/// </summary>
 	private: SolverParameters ReadSolverParameters() {
 		SolverParameters parameters;
 		parameters.n = Convert::ToInt32(numericUpDown1->Text);
@@ -921,9 +909,6 @@ namespace GraduateWork {
 		return parameters;
 	}
 
-	/// <summary>
-	/// Writes the solution as the three columns the plotting script reads.
-	/// </summary>
 	private: static void WriteSolutionFile(const matrix& V, const std::string& fileName,
 		const SolverParameters& parameters) {
 		const double h = parameters.h();
