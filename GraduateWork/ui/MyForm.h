@@ -4,7 +4,7 @@
 #include "ProgressForm.h"
 #include "PlotLauncher.h"
 #include "FormProgressSink.h"
-#include "SolutionGridView.h"
+#include "AlgorithmView.h"
 #include <string>
 #include <msclr/marshal_cppstd.h>
 namespace GraduateWork {
@@ -23,23 +23,27 @@ namespace GraduateWork {
 	{
 		ResultMessageBox^ resultMessage = gcnew ResultMessageBox;
 		ProgressForm^ progressForm = gcnew ProgressForm;
-		String^ serialPlotTitle = String::Empty;
-		String^ parallelPlotTitle = String::Empty;
-		int serialStepCount = 0;
-		double serialAccuracy = 0, serialDiscMax = 0, serialError = 0, serialRuntime = 0;
-		int parallelStepCount = 0;
-		double parallelAccuracy = 0, parallelDiscMax = 0, parallelError = 0, parallelRuntime = 0;
-		SolutionGridView^ serialGrid;
-		SolutionGridView^ parallelGrid;
+		AlgorithmView^ serialView;
+		AlgorithmView^ parallelView;
 		literal int ResultDigits = 4;
 		literal String^ SerialAlgorithmName = L"Последовательный";
+		literal String^ SerialFileName = L"out.txt";
+		literal String^ SerialPlotTitlePrefix = L"График численного решения для последовательного алгоритма";
 		literal String^ ParallelAlgorithmName = L"Параллельный";
+		literal String^ ParallelFileName = L"out_parallel.txt";
+		literal String^ ParallelPlotTitlePrefix = L"График численного решения для параллельного алгоритма";
 	public:
 		MyForm(void)
 		{
 			InitializeComponent();
-			serialGrid = gcnew SolutionGridView(dataGridView1);
-			parallelGrid = gcnew SolutionGridView(dataGridView2);
+			serialView = gcnew AlgorithmView(SerialAlgorithmName, false,
+				SerialFileName, SerialPlotTitlePrefix,
+				label16, label17, label18, label19, label20, label27,
+				dataGridView1, serialSummaryButton, serialPlotButton);
+			parallelView = gcnew AlgorithmView(ParallelAlgorithmName, true,
+				ParallelFileName, ParallelPlotTitlePrefix,
+				label21, label22, label23, label24, label25, label29,
+				dataGridView2, parallelSummaryButton, parallelPlotButton);
 			//
 			//TODO: добавьте код конструктора
 			//
@@ -912,17 +916,16 @@ namespace GraduateWork {
 		return res;
 	}
 
-	private: void DisplayResultOnMessageBox(String^ algorithm,
-		int stepcount, double accuracy, double discMax, double error, double runtime) {
-		String^ message = algorithm + L" алгоритм завершил работу\n\n";
+	private: void DisplayResultOnMessageBox(AlgorithmView^ view) {
+		String^ message = view->Name + L" алгоритм завершил работу\n\n";
 		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
 		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
 		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
-		message += L"На решение было затрачено: N = " + stepcount + L" итерации\n\n";
-		message += L"Достигнутая точность метода = " + trimTail(accuracy, ResultDigits) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(discMax, ResultDigits) + "\n\n";
-		message += L"Общая погрешность задачи: " + trimTail(error, ResultDigits) + "\n\n";
-		message += L"Общее время выполнения итерационного процесса: \n" + runtime + L" секунд\n\n";
+		message += L"На решение было затрачено: N = " + view->StepCount + L" итерации\n\n";
+		message += L"Достигнутая точность метода = " + trimTail(view->Accuracy, ResultDigits) + "\n\n";
+		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + trimTail(view->DiscMax, ResultDigits) + "\n\n";
+		message += L"Общая погрешность задачи: " + trimTail(view->Error, ResultDigits) + "\n\n";
+		message += L"Общее время выполнения итерационного процесса: \n" + view->Runtime + L" секунд\n\n";
 
 		resultMessage->Show();
 		resultMessage->label1->Text = message;
@@ -938,9 +941,9 @@ namespace GraduateWork {
 
 	
 	
-private: System::Void runSerialButtonClicked(System::Object^ sender, System::EventArgs^ e) {
+private: void RunAlgorithm(AlgorithmView^ view) {
 
-	enableButtons(serialSummaryButton, serialPlotButton);
+	enableButtons(view->SummaryButton, view->PlotButton);
 	resultMessage->Hide();
 
 	SolverParameters parameters = ReadSolverParameters();
@@ -951,121 +954,69 @@ private: System::Void runSerialButtonClicked(System::Object^ sender, System::Eve
 	progressForm->progressBar1->Maximum = parameters.maxSteps;
 	FormProgressSink progress(progressForm, parameters.maxSteps);
 
-	SolverResult result = SolveSerial(parameters, progress);
+	SolverResult result = view->IsParallel ? SolveParallel(parameters, progress)
+		: SolveSerial(parameters, progress);
 
 	progressForm->progressBar1->Value = parameters.maxSteps;
 
 	if (result.exactSolution) {
-		String^ mess = L"Норма невязки меньше параметра BETHA\n Считается, что найдено точное решение разностной схемы";
+		String^ mess = L"Норма невязки меньше параметра " + BETHA
+			+ L"\n Считается, что найдено точное решение разностной схемы";
 		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
 	}
 
 	// Out 
 
-	label16->Visible = true;
-	label17->Visible = true;
-	label18->Visible = true;
-	label19->Visible = true;
-	label20->Visible = true;
-	label27->Visible = true;
+	view->StepCount = result.stepCount;
+	view->Accuracy = result.accuracy;
+	view->DiscMax = result.discMax;
+	view->Error = result.error;
+	view->Runtime = result.runtime;
+	view->SlaeAccuracy = result.slaeAccuracy;
+	view->PlotTitle = view->PlotTitlePrefix + L"\nСетка (" + numericUpDown1->Text
+		+ L", " + numericUpDown2->Text + L")";
 
-	serialStepCount = result.stepCount;
-	serialAccuracy = result.accuracy;
-	serialDiscMax = result.discMax;
-	serialError = result.error;
-	serialRuntime = result.runtime;
+	view->StepsLabel->Visible = true;
+	view->AccuracyLabel->Visible = true;
+	view->ErrorLabel->Visible = true;
+	view->DiscMaxLabel->Visible = true;
+	view->RuntimeLabel->Visible = true;
+	view->SlaeAccuracyLabel->Visible = true;
 
-	label16->Text = Convert::ToString(result.stepCount);
-	label17->Text = Convert::ToString(trimTail(result.accuracy, ResultDigits));
-	label18->Text = Convert::ToString(trimTail(result.error, ResultDigits));
-	label19->Text = Convert::ToString(trimTail(result.discMax, ResultDigits));
-	label20->Text = Convert::ToString(result.runtime);
-	label27->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
+	view->StepsLabel->Text = Convert::ToString(view->StepCount);
+	view->AccuracyLabel->Text = Convert::ToString(trimTail(view->Accuracy, ResultDigits));
+	view->ErrorLabel->Text = Convert::ToString(trimTail(view->Error, ResultDigits));
+	view->DiscMaxLabel->Text = Convert::ToString(trimTail(view->DiscMax, ResultDigits));
+	view->RuntimeLabel->Text = Convert::ToString(view->Runtime);
+	view->SlaeAccuracyLabel->Text = Convert::ToString(trimTail(view->SlaeAccuracy, ResultDigits));
 
 	progressForm->SetStatus(L"Построение таблицы");
-	serialGrid->Show(result.V, parameters);
+	view->Grid->Show(result.V, parameters);
 
-	serialPlotTitle = L"График численного решения для последовательного алгоритма\n"
-		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
-
-	WriteSolutionFile(result.V, "out.txt", parameters);
+	String^ fileName = view->FileName;
+	WriteSolutionFile(result.V, msclr::interop::marshal_as<std::string>(fileName), parameters);
 
 	progressForm->Hide();
 
-	DisplayResultOnMessageBox(SerialAlgorithmName, result.stepCount, result.accuracy,
-		result.discMax, result.error, result.runtime);
+	DisplayResultOnMessageBox(view);
 }
-
-
+private: System::Void runSerialButtonClicked(System::Object^ sender, System::EventArgs^ e) {
+	RunAlgorithm(serialView);
+}
 private: System::Void runParallelButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-
-	enableButtons(parallelSummaryButton, parallelPlotButton);
-
-	SolverParameters parameters = ReadSolverParameters();
-
-	progressForm->Show();
-	progressForm->SetStatus(L"Вычисление");
-	progressForm->progressBar1->Value = 0;
-	progressForm->progressBar1->Maximum = parameters.maxSteps;
-	FormProgressSink progress(progressForm, parameters.maxSteps);
-
-	SolverResult result = SolveParallel(parameters, progress);
-
-	progressForm->progressBar1->Value = parameters.maxSteps;
-
-	if (result.exactSolution) {
-		String^ mess = L"Норма невязки меньше параметра 1e-13\n Считается, что найдено точное решение разностной схемы";
-		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
-	}
-
-	// Out 
-
-	label21->Visible = true;
-	label22->Visible = true;
-	label23->Visible = true;
-	label24->Visible = true;
-	label25->Visible = true;
-	label29->Visible = true;
-
-	parallelStepCount = result.stepCount;
-	parallelAccuracy = result.accuracy;
-	parallelDiscMax = result.discMax;
-	parallelError = result.error;
-	parallelRuntime = result.runtime;
-
-	label21->Text = Convert::ToString(result.stepCount);
-	label22->Text = Convert::ToString(trimTail(result.accuracy, ResultDigits));
-	label23->Text = Convert::ToString(trimTail(result.error, ResultDigits));
-	label24->Text = Convert::ToString(trimTail(result.discMax, ResultDigits));
-	label25->Text = Convert::ToString(result.runtime);
-	label29->Text = Convert::ToString(trimTail(result.slaeAccuracy, ResultDigits));
-
-	progressForm->SetStatus(L"Построение таблицы");
-	parallelGrid->Show(result.V, parameters);
-
-	parallelPlotTitle = L"График численного решения для параллельного алгоритма\n"
-		L"Сетка (" + numericUpDown1->Text + L", " + numericUpDown2->Text + L")";
-
-	WriteSolutionFile(result.V, "out_parallel.txt", parameters);
-
-	progressForm->Hide();
-
-	DisplayResultOnMessageBox(ParallelAlgorithmName, result.stepCount, result.accuracy,
-		result.discMax, result.error, result.runtime);
+	RunAlgorithm(parallelView);
 }
-
-
 private: System::Void serialSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-	DisplayResultOnMessageBox(SerialAlgorithmName, serialStepCount, serialAccuracy, serialDiscMax, serialError, serialRuntime);
+	DisplayResultOnMessageBox(serialView);
 }
 private: System::Void serialPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-	PlotLauncher::Run("out.txt", serialPlotTitle);
+	PlotLauncher::Run(serialView->FileName, serialView->PlotTitle);
 }
 private: System::Void parallelSummaryButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-	DisplayResultOnMessageBox(ParallelAlgorithmName, parallelStepCount, parallelAccuracy, parallelDiscMax, parallelError, parallelRuntime);
+	DisplayResultOnMessageBox(parallelView);
 }
 private: System::Void parallelPlotButtonClicked(System::Object^ sender, System::EventArgs^ e) {
-	PlotLauncher::Run("out_parallel.txt", parallelPlotTitle);
+	PlotLauncher::Run(parallelView->FileName, parallelView->PlotTitle);
 }
 };
 

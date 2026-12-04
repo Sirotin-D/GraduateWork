@@ -41,6 +41,9 @@
     <ClInclude Include="ui\MyForm.h">
       <Filter>UI</Filter>
     </ClInclude>
+    <ClInclude Include="ui\AlgorithmView.h">
+      <Filter>UI</Filter>
+    </ClInclude>
     <ClInclude Include="ui\SolutionGridView.h">
       <Filter>UI</Filter>
     </ClInclude>
