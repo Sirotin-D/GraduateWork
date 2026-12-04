@@ -1,27 +1,64 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Исходные файлы">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="Core">
+      <UniqueIdentifier>{52E0C67F-0062-4C7B-B56F-C114FF8E5175}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Файлы заголовков">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="UI">
+      <UniqueIdentifier>{1D147B4C-81AE-45CC-A144-DFE3FE1174D5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Файлы ресурсов">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="Scripts">
+      <UniqueIdentifier>{3FB73053-A530-4887-97BF-0D8756557F4C}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="MyForm.cpp">
-      <Filter>Исходные файлы</Filter>
+    <ClCompile Include="ui\MyForm.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\ProgressForm.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\ResultMessageBox.cpp">
+      <Filter>UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="MyForm.h">
-      <Filter>Файлы заголовков</Filter>
+    <ClInclude Include="core\GeneralFunctions.h">
+      <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="core\SerialAlgorithm.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="core\ParallelAlgorithm.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\MyForm.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\PlotLauncher.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\ProgressForm.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\ResultMessageBox.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="scripts\show_plot.py">
+      <Filter>Scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="ui\MyForm.resx">
+      <Filter>UI</Filter>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ui\ProgressForm.resx">
+      <Filter>UI</Filter>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ui\ResultMessageBox.resx">
+      <Filter>UI</Filter>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>
