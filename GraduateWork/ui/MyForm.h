@@ -36,7 +36,6 @@ namespace GraduateWork {
 		MyForm(void)
 		{
 			InitializeComponent();
-			CreateAlgorithmPanels();
 			serialView = gcnew AlgorithmView(SerialAlgorithmName, false,
 				SerialFileName, SerialPlotTitlePrefix,
 				serialRunPanel, serialResultPanel, serialGridPanel);
@@ -91,8 +90,14 @@ namespace GraduateWork {
 		void InitializeComponent(void)
 		{
 			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(MyForm::typeid));
+			this->parallelGridPanel = (gcnew GraduateWork::SolutionGridPanel());
+			this->serialGridPanel = (gcnew GraduateWork::SolutionGridPanel());
 			this->panel2 = (gcnew System::Windows::Forms::Panel());
+			this->parallelResultPanel = (gcnew GraduateWork::AlgorithmResultPanel());
+			this->serialResultPanel = (gcnew GraduateWork::AlgorithmResultPanel());
 			this->panel1 = (gcnew System::Windows::Forms::Panel());
+			this->parallelRunPanel = (gcnew GraduateWork::AlgorithmRunPanel());
+			this->serialRunPanel = (gcnew GraduateWork::AlgorithmRunPanel());
 			this->pictureBox1 = (gcnew System::Windows::Forms::PictureBox());
 			this->numericUpDown5 = (gcnew System::Windows::Forms::NumericUpDown());
 			this->label5 = (gcnew System::Windows::Forms::Label());
@@ -114,19 +119,55 @@ namespace GraduateWork {
 			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown1))->BeginInit();
 			this->SuspendLayout();
 			// 
+			// parallelGridPanel
+			// 
+			this->parallelGridPanel->AccentColor = System::Drawing::SystemColors::ActiveCaption;
+			this->parallelGridPanel->Location = System::Drawing::Point(460, 590);
+			this->parallelGridPanel->Name = L"parallelGridPanel";
+			this->parallelGridPanel->TabIndex = 6;
+			this->parallelGridPanel->Text = L"Численное решение параллельного алгоритма";
+			// 
+			// serialGridPanel
+			// 
+			this->serialGridPanel->AccentColor = System::Drawing::Color::RosyBrown;
+			this->serialGridPanel->Location = System::Drawing::Point(460, 280);
+			this->serialGridPanel->Name = L"serialGridPanel";
+			this->serialGridPanel->TabIndex = 5;
+			this->serialGridPanel->Text = L"Численное решение последовательного алгоритма";
+			// 
 			// panel2
 			// 
 			this->panel2->BackColor = System::Drawing::Color::DarkGray;
 			this->panel2->BorderStyle = System::Windows::Forms::BorderStyle::Fixed3D;
+			this->panel2->Controls->Add(this->parallelResultPanel);
+			this->panel2->Controls->Add(this->serialResultPanel);
 			this->panel2->Location = System::Drawing::Point(460, 0);
 			this->panel2->Name = L"panel2";
 			this->panel2->Size = System::Drawing::Size(860, 270);
 			this->panel2->TabIndex = 2;
 			// 
+			// parallelResultPanel
+			// 
+			this->parallelResultPanel->AccentColor = System::Drawing::SystemColors::ActiveCaption;
+			this->parallelResultPanel->Location = System::Drawing::Point(440, 10);
+			this->parallelResultPanel->Name = L"parallelResultPanel";
+			this->parallelResultPanel->TabIndex = 4;
+			this->parallelResultPanel->Text = L"Результаты работы параллельного алгоритма";
+			// 
+			// serialResultPanel
+			// 
+			this->serialResultPanel->AccentColor = System::Drawing::Color::RosyBrown;
+			this->serialResultPanel->Location = System::Drawing::Point(10, 10);
+			this->serialResultPanel->Name = L"serialResultPanel";
+			this->serialResultPanel->TabIndex = 3;
+			this->serialResultPanel->Text = L"Результаты работы последовательного алгоритма";
+			// 
 			// panel1
 			// 
 			this->panel1->BackColor = System::Drawing::Color::LightGray;
 			this->panel1->BorderStyle = System::Windows::Forms::BorderStyle::Fixed3D;
+			this->panel1->Controls->Add(this->parallelRunPanel);
+			this->panel1->Controls->Add(this->serialRunPanel);
 			this->panel1->Controls->Add(this->pictureBox1);
 			this->panel1->Controls->Add(this->numericUpDown5);
 			this->panel1->Controls->Add(this->label5);
@@ -143,6 +184,28 @@ namespace GraduateWork {
 			this->panel1->RightToLeft = System::Windows::Forms::RightToLeft::No;
 			this->panel1->Size = System::Drawing::Size(448, 890);
 			this->panel1->TabIndex = 1;
+			// 
+			// parallelRunPanel
+			// 
+			this->parallelRunPanel->AccentColor = System::Drawing::SystemColors::ActiveCaption;
+			this->parallelRunPanel->Location = System::Drawing::Point(224, 380);
+			this->parallelRunPanel->Name = L"parallelRunPanel";
+			this->parallelRunPanel->TabIndex = 13;
+			this->parallelRunPanel->Text = L"Параллельный алгоритм";
+			this->parallelRunPanel->RunClicked += gcnew System::EventHandler(this, &MyForm::parallelRunRequested);
+			this->parallelRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MyForm::parallelSummaryRequested);
+			this->parallelRunPanel->PlotClicked += gcnew System::EventHandler(this, &MyForm::parallelPlotRequested);
+			// 
+			// serialRunPanel
+			// 
+			this->serialRunPanel->AccentColor = System::Drawing::Color::RosyBrown;
+			this->serialRunPanel->Location = System::Drawing::Point(8, 380);
+			this->serialRunPanel->Name = L"serialRunPanel";
+			this->serialRunPanel->TabIndex = 12;
+			this->serialRunPanel->Text = L"Последовательный алгоритм";
+			this->serialRunPanel->RunClicked += gcnew System::EventHandler(this, &MyForm::serialRunRequested);
+			this->serialRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MyForm::serialSummaryRequested);
+			this->serialRunPanel->PlotClicked += gcnew System::EventHandler(this, &MyForm::serialPlotRequested);
 			// 
 			// pictureBox1
 			// 
@@ -268,6 +331,8 @@ namespace GraduateWork {
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
 			this->ClientSize = System::Drawing::Size(1320, 890);
+			this->Controls->Add(this->parallelGridPanel);
+			this->Controls->Add(this->serialGridPanel);
 			this->Controls->Add(this->panel2);
 			this->Controls->Add(this->panel1);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
@@ -289,44 +354,6 @@ namespace GraduateWork {
 
 		}
 #pragma endregion
-
-	private: template <typename TPanel>
-	static TPanel^ AddPanel(Control^ parent, String^ title, Color accent,
-		int x, int y, int tabIndex)
-	{
-		TPanel^ panel = gcnew TPanel();
-		panel->AccentColor = accent;
-		panel->Location = Point(x, y);
-		panel->TabIndex = tabIndex;
-		panel->Text = title;
-		parent->Controls->Add(panel);
-		return panel;
-	}
-
-	private: void CreateAlgorithmPanels()
-	{
-		serialRunPanel = AddPanel<AlgorithmRunPanel>(panel1,
-			L"Последовательный алгоритм", Color::RosyBrown, 8, 380, 12);
-		parallelRunPanel = AddPanel<AlgorithmRunPanel>(panel1,
-			L"Параллельный алгоритм", SystemColors::ActiveCaption, 224, 380, 13);
-
-		serialResultPanel = AddPanel<AlgorithmResultPanel>(panel2,
-			L"Результаты работы последовательного алгоритма", Color::RosyBrown, 10, 10, 3);
-		parallelResultPanel = AddPanel<AlgorithmResultPanel>(panel2,
-			L"Результаты работы параллельного алгоритма", SystemColors::ActiveCaption, 440, 10, 4);
-
-		serialGridPanel = AddPanel<SolutionGridPanel>(this,
-			L"Численное решение последовательного алгоритма", Color::RosyBrown, 460, 280, 5);
-		parallelGridPanel = AddPanel<SolutionGridPanel>(this,
-			L"Численное решение параллельного алгоритма", SystemColors::ActiveCaption, 460, 590, 6);
-
-		serialRunPanel->RunClicked += gcnew EventHandler(this, &MyForm::serialRunRequested);
-		serialRunPanel->SummaryClicked += gcnew EventHandler(this, &MyForm::serialSummaryRequested);
-		serialRunPanel->PlotClicked += gcnew EventHandler(this, &MyForm::serialPlotRequested);
-		parallelRunPanel->RunClicked += gcnew EventHandler(this, &MyForm::parallelRunRequested);
-		parallelRunPanel->SummaryClicked += gcnew EventHandler(this, &MyForm::parallelSummaryRequested);
-		parallelRunPanel->PlotClicked += gcnew EventHandler(this, &MyForm::parallelPlotRequested);
-	}
 
 	private: static std::string GeneratedFilePath(const std::string& fileName)
 	{
@@ -355,6 +382,33 @@ namespace GraduateWork {
 					<< "\t" << V[j][i] << "\n";
 			}
 		}
+	}
+
+	private: static void ShowSolution(SolutionGridPanel^ panel, const matrix& V,
+		const SolverParameters& parameters) {
+		const int n = (int)parameters.n;
+		const int m = (int)parameters.m;
+		const double h = parameters.h();
+		const double k = parameters.k();
+
+		cli::array<double, 2>^ cells = gcnew cli::array<double, 2>(m + 1, n + 1);
+		for (int j = 0; j <= m; j++) {
+			for (int i = 0; i <= n; i++) {
+				cells[m - j, i] = ceil(V[j][i] * 1000) / 1000;
+			}
+		}
+
+		cli::array<double>^ columnValues = gcnew cli::array<double>(n + 1);
+		for (int i = 0; i <= n; i++) {
+			columnValues[i] = floor((parameters.a + i * h) * 1000) / 1000;
+		}
+
+		cli::array<double>^ rowValues = gcnew cli::array<double>(m + 1);
+		for (int j = 0; j <= m; j++) {
+			rowValues[j] = floor((parameters.c + (m - j) * k) * 1000) / 1000;
+		}
+
+		panel->ShowSolution(cells, columnValues, rowValues);
 	}
 
 	private: void DisplayResultOnMessageBox(AlgorithmView^ view) {
@@ -408,7 +462,7 @@ namespace GraduateWork {
 			view->DiscMax, view->SlaeAccuracy, view->Runtime);
 
 		progressForm->SetStatus(L"Построение таблицы");
-		view->GridPanel->ShowSolution(result.V, parameters);
+		ShowSolution(view->GridPanel, result.V, parameters);
 
 		String^ fileName = view->FileName;
 		WriteSolutionFile(result.V, msclr::interop::marshal_as<std::string>(fileName), parameters);

@@ -1,5 +1,4 @@
 #pragma once
-#include "Solver.h"
 
 namespace GraduateWork {
 
@@ -53,34 +52,17 @@ namespace GraduateWork {
 			}
 		}
 
-		void ShowSolution(const matrix& V, const SolverParameters& parameters)
+		void ShowSolution(cli::array<double, 2>^ cells, cli::array<double>^ columnValues,
+			cli::array<double>^ rowValues)
 		{
-			int n = (int)parameters.n;
-			double h = parameters.h();
-			double k = parameters.k();
-			m = (int)parameters.m;
-
-			values = gcnew cli::array<double, 2>(m + 1, n + 1);
-			for (int j = 0; j <= m; j++) {
-				for (int i = 0; i <= n; i++) {
-					values[m - j, i] = ceil(V[j][i] * 1000) / 1000;
-				}
-			}
-
-			xValues = gcnew cli::array<double>(n + 1);
-			for (int i = 0; i <= n; i++) {
-				xValues[i] = floor((parameters.a + i * h) * 1000) / 1000;
-			}
-
-			yValues = gcnew cli::array<double>(m + 1);
-			for (int j = 0; j <= m; j++) {
-				yValues[j] = floor((parameters.c + (m - j) * k) * 1000) / 1000;
-			}
+			this->cells = cells;
+			this->columnValues = columnValues;
+			this->rowValues = rowValues;
 
 			grid->SuspendLayout();
 			grid->RowCount = 0;
-			grid->ColumnCount = n + 3;
-			grid->RowCount = m + 3;
+			grid->ColumnCount = cells->GetLength(1) + 2;
+			grid->RowCount = cells->GetLength(0) + 2;
 
 			for (int column = 0; column < grid->ColumnCount; column++) {
 				grid->Columns[column]->Width = ColumnWidth;
@@ -107,9 +89,9 @@ namespace GraduateWork {
 			int row = e->RowIndex;
 			int column = e->ColumnIndex;
 
-			if (values == nullptr
-				|| row >= values->GetLength(0) + 2
-				|| column >= values->GetLength(1) + 2) {
+			if (cells == nullptr
+				|| row >= cells->GetLength(0) + 2
+				|| column >= cells->GetLength(1) + 2) {
 				return;
 			}
 
@@ -126,24 +108,23 @@ namespace GraduateWork {
 				e->Value = Convert::ToString(column - 2);
 			}
 			else if (row == 1 && column >= 2) {
-				e->Value = xValues[column - 2];
+				e->Value = columnValues[column - 2];
 			}
 			else if (row >= 2 && column == 0) {
-				e->Value = m + 2 - row;
+				e->Value = cells->GetLength(0) + 1 - row;
 			}
 			else if (row >= 2 && column == 1) {
-				e->Value = yValues[row - 2];
+				e->Value = rowValues[row - 2];
 			}
 			else if (row >= 2 && column >= 2) {
-				e->Value = values[row - 2, column - 2];
+				e->Value = cells[row - 2, column - 2];
 			}
 		}
 
 		DataGridView^ grid;
-		cli::array<double, 2>^ values;
-		cli::array<double>^ xValues;
-		cli::array<double>^ yValues;
-		int m;
+		cli::array<double, 2>^ cells;
+		cli::array<double>^ columnValues;
+		cli::array<double>^ rowValues;
 		Color accent;
 	};
 }

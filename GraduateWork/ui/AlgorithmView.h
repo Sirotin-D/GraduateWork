@@ -1,7 +1,6 @@
 #pragma once
-#include "AlgorithmRunPanel.h"
-#include "AlgorithmResultPanel.h"
-#include "SolutionGridPanel.h"
+
+#using <Controls.dll>
 
 namespace GraduateWork {
 
