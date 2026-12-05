@@ -365,7 +365,6 @@ namespace GraduateWork {
 	private: SolverParameters ReadSolverParameters();
 	private: static void ShowSolution(SolutionGridPanel^ panel, const matrix& V,
 		const SolverParameters& parameters);
-	private: void DisplayResultOnMessageBox(AlgorithmView^ view);
 	private: static void ShowExactSolutionMessage();
 	private: void RunAlgorithm(AlgorithmView^ view);
 	private: AlgorithmView^ ViewOf(System::Object^ sender);

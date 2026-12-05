@@ -43,15 +43,6 @@ namespace GraduateWork {
 		panel->ShowSolution(cells, columnValues, rowValues);
 	}
 
-	void MainForm::DisplayResultOnMessageBox(AlgorithmView^ view) {
-		resultMessage->ShowMessage(String::Format(SummaryTemplate,
-			gcnew cli::array<Object^> {
-				view->Name, gridXInput->Text, gridYInput->Text, epsInput->Text,
-				view->StepCount, RoundResult(view->Accuracy), RoundResult(view->DiscMax),
-				RoundResult(view->Error), view->Runtime
-			}));
-	}
-
 	void MainForm::ShowExactSolutionMessage() {
 		String^ mess = L"Норма невязки меньше параметра " + BETHA
 			+ L"\n Считается, что найдено точное решение разностной схемы";
@@ -78,17 +69,17 @@ namespace GraduateWork {
 			ShowExactSolutionMessage();
 		}
 
-		view->StepCount = result.stepCount;
-		view->Accuracy = result.accuracy;
-		view->DiscMax = result.discMax;
-		view->Error = result.error;
-		view->Runtime = result.runtime;
-		view->SlaeAccuracy = result.slaeAccuracy;
 		view->PlotTitle = view->PlotTitlePrefix + L"\nСетка (" + gridXInput->Text
 			+ L", " + gridYInput->Text + L")";
+		view->Summary = String::Format(SummaryTemplate,
+			gcnew cli::array<Object^> {
+				view->Name, gridXInput->Text, gridYInput->Text, epsInput->Text,
+				result.stepCount, RoundResult(result.accuracy), RoundResult(result.discMax),
+				RoundResult(result.error), result.runtime
+			});
 
-		view->ResultPanel->ShowResult(view->StepCount, view->Accuracy, view->Error,
-			view->DiscMax, view->SlaeAccuracy, view->Runtime);
+		view->ResultPanel->ShowResult(result.stepCount, result.accuracy, result.error,
+			result.discMax, result.slaeAccuracy, result.runtime);
 
 		progressForm->SetStatus(L"Построение таблицы");
 		ShowSolution(view->GridPanel, result.V, parameters);
@@ -96,7 +87,7 @@ namespace GraduateWork {
 
 		progressForm->Hide();
 
-		DisplayResultOnMessageBox(view);
+		resultMessage->ShowMessage(view->Summary);
 	}
 
 	AlgorithmView^ MainForm::ViewOf(System::Object^ sender) {
@@ -108,7 +99,7 @@ namespace GraduateWork {
 	}
 
 	System::Void MainForm::summaryRequested(System::Object^ sender, System::EventArgs^ e) {
-		DisplayResultOnMessageBox(ViewOf(sender));
+		resultMessage->ShowMessage(ViewOf(sender)->Summary);
 	}
 
 	System::Void MainForm::plotRequested(System::Object^ sender, System::EventArgs^ e) {

@@ -20,7 +20,8 @@ namespace GraduateWork {
 			RunPanel(runPanel),
 			ResultPanel(resultPanel),
 			GridPanel(gridPanel),
-			PlotTitle(String::Empty)
+			PlotTitle(String::Empty),
+			Summary(String::Empty)
 		{
 		}
 
@@ -33,12 +34,7 @@ namespace GraduateWork {
 		AlgorithmResultPanel^ ResultPanel;
 		SolutionGridPanel^ GridPanel;
 
-		int StepCount;
-		double Accuracy;
-		double DiscMax;
-		double Error;
-		double Runtime;
-		double SlaeAccuracy;
 		String^ PlotTitle;
+		String^ Summary;
 	};
 }
