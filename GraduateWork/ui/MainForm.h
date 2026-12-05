@@ -53,19 +53,19 @@ namespace GraduateWork {
 			}
 		}
 	protected:
-	private: System::Windows::Forms::Panel^ panel2;
-	private: System::Windows::Forms::Panel^ panel1;
-	private: System::Windows::Forms::Label^ label1;
-	private: System::Windows::Forms::PictureBox^ pictureBox1;
-	private: System::Windows::Forms::NumericUpDown^ numericUpDown5;
-	private: System::Windows::Forms::Label^ label5;
-	private: System::Windows::Forms::NumericUpDown^ numericUpDown4;
-	private: System::Windows::Forms::NumericUpDown^ numericUpDown3;
-	private: System::Windows::Forms::NumericUpDown^ numericUpDown2;
-	private: System::Windows::Forms::NumericUpDown^ numericUpDown1;
-	private: System::Windows::Forms::Label^ label4;
-	private: System::Windows::Forms::Label^ label3;
-	private: System::Windows::Forms::Label^ label2;
+	private: System::Windows::Forms::Panel^ resultsPanel;
+	private: System::Windows::Forms::Panel^ inputPanel;
+	private: System::Windows::Forms::Label^ gridXLabel;
+	private: System::Windows::Forms::PictureBox^ problemImage;
+	private: System::Windows::Forms::NumericUpDown^ threadsInput;
+	private: System::Windows::Forms::Label^ threadsLabel;
+	private: System::Windows::Forms::NumericUpDown^ epsInput;
+	private: System::Windows::Forms::NumericUpDown^ maxStepsInput;
+	private: System::Windows::Forms::NumericUpDown^ gridYInput;
+	private: System::Windows::Forms::NumericUpDown^ gridXInput;
+	private: System::Windows::Forms::Label^ epsLabel;
+	private: System::Windows::Forms::Label^ maxStepsLabel;
+	private: System::Windows::Forms::Label^ gridYLabel;
 	private: GraduateWork::AlgorithmRunPanel^ serialRunPanel;
 	private: GraduateWork::AlgorithmRunPanel^ parallelRunPanel;
 	private: GraduateWork::AlgorithmResultPanel^ serialResultPanel;
@@ -89,31 +89,31 @@ namespace GraduateWork {
 			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(MainForm::typeid));
 			this->parallelGridPanel = (gcnew GraduateWork::SolutionGridPanel());
 			this->serialGridPanel = (gcnew GraduateWork::SolutionGridPanel());
-			this->panel2 = (gcnew System::Windows::Forms::Panel());
+			this->resultsPanel = (gcnew System::Windows::Forms::Panel());
 			this->parallelResultPanel = (gcnew GraduateWork::AlgorithmResultPanel());
 			this->serialResultPanel = (gcnew GraduateWork::AlgorithmResultPanel());
-			this->panel1 = (gcnew System::Windows::Forms::Panel());
+			this->inputPanel = (gcnew System::Windows::Forms::Panel());
 			this->parallelRunPanel = (gcnew GraduateWork::AlgorithmRunPanel());
 			this->serialRunPanel = (gcnew GraduateWork::AlgorithmRunPanel());
-			this->pictureBox1 = (gcnew System::Windows::Forms::PictureBox());
-			this->numericUpDown5 = (gcnew System::Windows::Forms::NumericUpDown());
-			this->label5 = (gcnew System::Windows::Forms::Label());
-			this->numericUpDown4 = (gcnew System::Windows::Forms::NumericUpDown());
-			this->numericUpDown3 = (gcnew System::Windows::Forms::NumericUpDown());
-			this->numericUpDown2 = (gcnew System::Windows::Forms::NumericUpDown());
-			this->numericUpDown1 = (gcnew System::Windows::Forms::NumericUpDown());
-			this->label4 = (gcnew System::Windows::Forms::Label());
-			this->label3 = (gcnew System::Windows::Forms::Label());
-			this->label2 = (gcnew System::Windows::Forms::Label());
-			this->label1 = (gcnew System::Windows::Forms::Label());
-			this->panel2->SuspendLayout();
-			this->panel1->SuspendLayout();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->pictureBox1))->BeginInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown5))->BeginInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown4))->BeginInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown3))->BeginInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown2))->BeginInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown1))->BeginInit();
+			this->problemImage = (gcnew System::Windows::Forms::PictureBox());
+			this->threadsInput = (gcnew System::Windows::Forms::NumericUpDown());
+			this->threadsLabel = (gcnew System::Windows::Forms::Label());
+			this->epsInput = (gcnew System::Windows::Forms::NumericUpDown());
+			this->maxStepsInput = (gcnew System::Windows::Forms::NumericUpDown());
+			this->gridYInput = (gcnew System::Windows::Forms::NumericUpDown());
+			this->gridXInput = (gcnew System::Windows::Forms::NumericUpDown());
+			this->epsLabel = (gcnew System::Windows::Forms::Label());
+			this->maxStepsLabel = (gcnew System::Windows::Forms::Label());
+			this->gridYLabel = (gcnew System::Windows::Forms::Label());
+			this->gridXLabel = (gcnew System::Windows::Forms::Label());
+			this->resultsPanel->SuspendLayout();
+			this->inputPanel->SuspendLayout();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->problemImage))->BeginInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->threadsInput))->BeginInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->epsInput))->BeginInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maxStepsInput))->BeginInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->gridYInput))->BeginInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->gridXInput))->BeginInit();
 			this->SuspendLayout();
 			// 
 			// parallelGridPanel
@@ -132,16 +132,16 @@ namespace GraduateWork {
 			this->serialGridPanel->TabIndex = 5;
 			this->serialGridPanel->Text = L"Численное решение последовательного алгоритма";
 			// 
-			// panel2
+			// resultsPanel
 			// 
-			this->panel2->BackColor = System::Drawing::Color::DarkGray;
-			this->panel2->BorderStyle = System::Windows::Forms::BorderStyle::Fixed3D;
-			this->panel2->Controls->Add(this->parallelResultPanel);
-			this->panel2->Controls->Add(this->serialResultPanel);
-			this->panel2->Location = System::Drawing::Point(460, 0);
-			this->panel2->Name = L"panel2";
-			this->panel2->Size = System::Drawing::Size(860, 270);
-			this->panel2->TabIndex = 2;
+			this->resultsPanel->BackColor = System::Drawing::Color::DarkGray;
+			this->resultsPanel->BorderStyle = System::Windows::Forms::BorderStyle::Fixed3D;
+			this->resultsPanel->Controls->Add(this->parallelResultPanel);
+			this->resultsPanel->Controls->Add(this->serialResultPanel);
+			this->resultsPanel->Location = System::Drawing::Point(460, 0);
+			this->resultsPanel->Name = L"resultsPanel";
+			this->resultsPanel->Size = System::Drawing::Size(860, 270);
+			this->resultsPanel->TabIndex = 2;
 			// 
 			// parallelResultPanel
 			// 
@@ -159,28 +159,28 @@ namespace GraduateWork {
 			this->serialResultPanel->TabIndex = 3;
 			this->serialResultPanel->Text = L"Результаты работы последовательного алгоритма";
 			// 
-			// panel1
+			// inputPanel
 			// 
-			this->panel1->BackColor = System::Drawing::Color::LightGray;
-			this->panel1->BorderStyle = System::Windows::Forms::BorderStyle::Fixed3D;
-			this->panel1->Controls->Add(this->parallelRunPanel);
-			this->panel1->Controls->Add(this->serialRunPanel);
-			this->panel1->Controls->Add(this->pictureBox1);
-			this->panel1->Controls->Add(this->numericUpDown5);
-			this->panel1->Controls->Add(this->label5);
-			this->panel1->Controls->Add(this->numericUpDown4);
-			this->panel1->Controls->Add(this->numericUpDown3);
-			this->panel1->Controls->Add(this->numericUpDown2);
-			this->panel1->Controls->Add(this->numericUpDown1);
-			this->panel1->Controls->Add(this->label4);
-			this->panel1->Controls->Add(this->label3);
-			this->panel1->Controls->Add(this->label2);
-			this->panel1->Controls->Add(this->label1);
-			this->panel1->Location = System::Drawing::Point(0, 0);
-			this->panel1->Name = L"panel1";
-			this->panel1->RightToLeft = System::Windows::Forms::RightToLeft::No;
-			this->panel1->Size = System::Drawing::Size(448, 890);
-			this->panel1->TabIndex = 1;
+			this->inputPanel->BackColor = System::Drawing::Color::LightGray;
+			this->inputPanel->BorderStyle = System::Windows::Forms::BorderStyle::Fixed3D;
+			this->inputPanel->Controls->Add(this->parallelRunPanel);
+			this->inputPanel->Controls->Add(this->serialRunPanel);
+			this->inputPanel->Controls->Add(this->problemImage);
+			this->inputPanel->Controls->Add(this->threadsInput);
+			this->inputPanel->Controls->Add(this->threadsLabel);
+			this->inputPanel->Controls->Add(this->epsInput);
+			this->inputPanel->Controls->Add(this->maxStepsInput);
+			this->inputPanel->Controls->Add(this->gridYInput);
+			this->inputPanel->Controls->Add(this->gridXInput);
+			this->inputPanel->Controls->Add(this->epsLabel);
+			this->inputPanel->Controls->Add(this->maxStepsLabel);
+			this->inputPanel->Controls->Add(this->gridYLabel);
+			this->inputPanel->Controls->Add(this->gridXLabel);
+			this->inputPanel->Location = System::Drawing::Point(0, 0);
+			this->inputPanel->Name = L"inputPanel";
+			this->inputPanel->RightToLeft = System::Windows::Forms::RightToLeft::No;
+			this->inputPanel->Size = System::Drawing::Size(448, 890);
+			this->inputPanel->TabIndex = 1;
 			// 
 			// parallelRunPanel
 			// 
@@ -204,124 +204,124 @@ namespace GraduateWork {
 			this->serialRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::serialSummaryRequested);
 			this->serialRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::serialPlotRequested);
 			// 
-			// pictureBox1
+			// problemImage
 			// 
-			this->pictureBox1->Image = (cli::safe_cast<System::Drawing::Image^>(resources->GetObject(L"pictureBox1.Image")));
-			this->pictureBox1->Location = System::Drawing::Point(8, 8);
-			this->pictureBox1->Name = L"pictureBox1";
-			this->pictureBox1->Size = System::Drawing::Size(405, 160);
-			this->pictureBox1->SizeMode = System::Windows::Forms::PictureBoxSizeMode::Zoom;
-			this->pictureBox1->TabIndex = 0;
-			this->pictureBox1->TabStop = false;
+			this->problemImage->Image = (cli::safe_cast<System::Drawing::Image^>(resources->GetObject(L"problemImage.Image")));
+			this->problemImage->Location = System::Drawing::Point(8, 8);
+			this->problemImage->Name = L"problemImage";
+			this->problemImage->Size = System::Drawing::Size(405, 160);
+			this->problemImage->SizeMode = System::Windows::Forms::PictureBoxSizeMode::Zoom;
+			this->problemImage->TabIndex = 0;
+			this->problemImage->TabStop = false;
 			// 
-			// numericUpDown5
+			// threadsInput
 			// 
-			this->numericUpDown5->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
-			this->numericUpDown5->Location = System::Drawing::Point(296, 337);
-			this->numericUpDown5->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 8, 0, 0, 0 });
-			this->numericUpDown5->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 0 });
-			this->numericUpDown5->Name = L"numericUpDown5";
-			this->numericUpDown5->Size = System::Drawing::Size(102, 22);
-			this->numericUpDown5->TabIndex = 9;
-			this->numericUpDown5->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
+			this->threadsInput->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
+			this->threadsInput->Location = System::Drawing::Point(296, 337);
+			this->threadsInput->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 8, 0, 0, 0 });
+			this->threadsInput->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 0 });
+			this->threadsInput->Name = L"threadsInput";
+			this->threadsInput->Size = System::Drawing::Size(102, 22);
+			this->threadsInput->TabIndex = 9;
+			this->threadsInput->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
 			// 
-			// label5
+			// threadsLabel
 			// 
-			this->label5->AutoSize = true;
-			this->label5->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
-			this->label5->Location = System::Drawing::Point(5, 324);
-			this->label5->Name = L"label5";
-			this->label5->Size = System::Drawing::Size(247, 32);
-			this->label5->TabIndex = 8;
-			this->label5->Text = L"Число потоков \r\n(для параллельного алгоритма)\r\n";
+			this->threadsLabel->AutoSize = true;
+			this->threadsLabel->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
+			this->threadsLabel->Location = System::Drawing::Point(5, 324);
+			this->threadsLabel->Name = L"threadsLabel";
+			this->threadsLabel->Size = System::Drawing::Size(247, 32);
+			this->threadsLabel->TabIndex = 8;
+			this->threadsLabel->Text = L"Число потоков \r\n(для параллельного алгоритма)\r\n";
 			// 
-			// numericUpDown4
+			// epsInput
 			// 
-			this->numericUpDown4->DecimalPlaces = 8;
-			this->numericUpDown4->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
-			this->numericUpDown4->Location = System::Drawing::Point(249, 293);
-			this->numericUpDown4->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 327680 });
-			this->numericUpDown4->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 983040 });
-			this->numericUpDown4->Name = L"numericUpDown4";
-			this->numericUpDown4->Size = System::Drawing::Size(149, 22);
-			this->numericUpDown4->TabIndex = 7;
-			this->numericUpDown4->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 524288 });
+			this->epsInput->DecimalPlaces = 8;
+			this->epsInput->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
+			this->epsInput->Location = System::Drawing::Point(249, 293);
+			this->epsInput->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 327680 });
+			this->epsInput->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 983040 });
+			this->epsInput->Name = L"epsInput";
+			this->epsInput->Size = System::Drawing::Size(149, 22);
+			this->epsInput->TabIndex = 7;
+			this->epsInput->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 524288 });
 			// 
-			// numericUpDown3
+			// maxStepsInput
 			// 
-			this->numericUpDown3->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
-			this->numericUpDown3->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 100, 0, 0, 0 });
-			this->numericUpDown3->Location = System::Drawing::Point(249, 251);
-			this->numericUpDown3->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 50000, 0, 0, 0 });
-			this->numericUpDown3->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 0 });
-			this->numericUpDown3->Name = L"numericUpDown3";
-			this->numericUpDown3->Size = System::Drawing::Size(149, 22);
-			this->numericUpDown3->TabIndex = 6;
-			this->numericUpDown3->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1000, 0, 0, 0 });
+			this->maxStepsInput->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
+			this->maxStepsInput->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 100, 0, 0, 0 });
+			this->maxStepsInput->Location = System::Drawing::Point(249, 251);
+			this->maxStepsInput->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 50000, 0, 0, 0 });
+			this->maxStepsInput->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 0 });
+			this->maxStepsInput->Name = L"maxStepsInput";
+			this->maxStepsInput->Size = System::Drawing::Size(149, 22);
+			this->maxStepsInput->TabIndex = 6;
+			this->maxStepsInput->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1000, 0, 0, 0 });
 			// 
-			// numericUpDown2
+			// gridYInput
 			// 
-			this->numericUpDown2->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
-			this->numericUpDown2->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 10, 0, 0, 0 });
-			this->numericUpDown2->Location = System::Drawing::Point(249, 212);
-			this->numericUpDown2->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 5000, 0, 0, 0 });
-			this->numericUpDown2->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
-			this->numericUpDown2->Name = L"numericUpDown2";
-			this->numericUpDown2->Size = System::Drawing::Size(149, 22);
-			this->numericUpDown2->TabIndex = 5;
-			this->numericUpDown2->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 200, 0, 0, 0 });
+			this->gridYInput->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
+			this->gridYInput->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 10, 0, 0, 0 });
+			this->gridYInput->Location = System::Drawing::Point(249, 212);
+			this->gridYInput->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 5000, 0, 0, 0 });
+			this->gridYInput->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
+			this->gridYInput->Name = L"gridYInput";
+			this->gridYInput->Size = System::Drawing::Size(149, 22);
+			this->gridYInput->TabIndex = 5;
+			this->gridYInput->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 200, 0, 0, 0 });
 			// 
-			// numericUpDown1
+			// gridXInput
 			// 
-			this->numericUpDown1->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
-			this->numericUpDown1->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 10, 0, 0, 0 });
-			this->numericUpDown1->Location = System::Drawing::Point(249, 181);
-			this->numericUpDown1->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 5000, 0, 0, 0 });
-			this->numericUpDown1->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
-			this->numericUpDown1->Name = L"numericUpDown1";
-			this->numericUpDown1->Size = System::Drawing::Size(149, 22);
-			this->numericUpDown1->TabIndex = 4;
-			this->numericUpDown1->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 200, 0, 0, 0 });
+			this->gridXInput->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9.5F));
+			this->gridXInput->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 10, 0, 0, 0 });
+			this->gridXInput->Location = System::Drawing::Point(249, 181);
+			this->gridXInput->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 5000, 0, 0, 0 });
+			this->gridXInput->Minimum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 2, 0, 0, 0 });
+			this->gridXInput->Name = L"gridXInput";
+			this->gridXInput->Size = System::Drawing::Size(149, 22);
+			this->gridXInput->TabIndex = 4;
+			this->gridXInput->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 200, 0, 0, 0 });
 			// 
-			// label4
+			// epsLabel
 			// 
-			this->label4->AutoSize = true;
-			this->label4->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
-			this->label4->Location = System::Drawing::Point(5, 281);
-			this->label4->Name = L"label4";
-			this->label4->Size = System::Drawing::Size(193, 32);
-			this->label4->TabIndex = 3;
-			this->label4->Text = L"Критерий выхода\r\nметода по точности, eps";
+			this->epsLabel->AutoSize = true;
+			this->epsLabel->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
+			this->epsLabel->Location = System::Drawing::Point(5, 281);
+			this->epsLabel->Name = L"epsLabel";
+			this->epsLabel->Size = System::Drawing::Size(193, 32);
+			this->epsLabel->TabIndex = 3;
+			this->epsLabel->Text = L"Критерий выхода\r\nметода по точности, eps";
 			// 
-			// label3
+			// maxStepsLabel
 			// 
-			this->label3->AutoSize = true;
-			this->label3->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
-			this->label3->Location = System::Drawing::Point(5, 239);
-			this->label3->Name = L"label3";
-			this->label3->Size = System::Drawing::Size(193, 32);
-			this->label3->TabIndex = 2;
-			this->label3->Text = L"Максимальное число \r\n итераций метода, Nmax";
+			this->maxStepsLabel->AutoSize = true;
+			this->maxStepsLabel->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
+			this->maxStepsLabel->Location = System::Drawing::Point(5, 239);
+			this->maxStepsLabel->Name = L"maxStepsLabel";
+			this->maxStepsLabel->Size = System::Drawing::Size(193, 32);
+			this->maxStepsLabel->TabIndex = 2;
+			this->maxStepsLabel->Text = L"Максимальное число \r\n итераций метода, Nmax";
 			// 
-			// label2
+			// gridYLabel
 			// 
-			this->label2->AutoSize = true;
-			this->label2->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
-			this->label2->Location = System::Drawing::Point(5, 212);
-			this->label2->Name = L"label2";
-			this->label2->Size = System::Drawing::Size(190, 16);
-			this->label2->TabIndex = 1;
-			this->label2->Text = L"Разбиение сетки по y, m";
+			this->gridYLabel->AutoSize = true;
+			this->gridYLabel->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
+			this->gridYLabel->Location = System::Drawing::Point(5, 212);
+			this->gridYLabel->Name = L"gridYLabel";
+			this->gridYLabel->Size = System::Drawing::Size(190, 16);
+			this->gridYLabel->TabIndex = 1;
+			this->gridYLabel->Text = L"Разбиение сетки по y, m";
 			// 
-			// label1
+			// gridXLabel
 			// 
-			this->label1->AutoSize = true;
-			this->label1->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
-			this->label1->Location = System::Drawing::Point(5, 181);
-			this->label1->Name = L"label1";
-			this->label1->Size = System::Drawing::Size(185, 16);
-			this->label1->TabIndex = 0;
-			this->label1->Text = L"Разбиение сетки по x, n";
+			this->gridXLabel->AutoSize = true;
+			this->gridXLabel->Font = (gcnew System::Drawing::Font(L"Georgia", 9.5F, System::Drawing::FontStyle::Bold));
+			this->gridXLabel->Location = System::Drawing::Point(5, 181);
+			this->gridXLabel->Name = L"gridXLabel";
+			this->gridXLabel->Size = System::Drawing::Size(185, 16);
+			this->gridXLabel->TabIndex = 0;
+			this->gridXLabel->Text = L"Разбиение сетки по x, n";
 			// 
 			// MainForm
 			// 
@@ -330,23 +330,23 @@ namespace GraduateWork {
 			this->ClientSize = System::Drawing::Size(1320, 890);
 			this->Controls->Add(this->parallelGridPanel);
 			this->Controls->Add(this->serialGridPanel);
-			this->Controls->Add(this->panel2);
-			this->Controls->Add(this->panel1);
+			this->Controls->Add(this->resultsPanel);
+			this->Controls->Add(this->inputPanel);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->MaximizeBox = false;
 			this->Name = L"MainForm";
 			this->Text = L"Задача Дирихле для уравнения Пуассона. Метод сопряжённых градиентов. Последовател"
 				L"ьная и параллельная реализация";
-			this->panel2->ResumeLayout(false);
-			this->panel1->ResumeLayout(false);
-			this->panel1->PerformLayout();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->pictureBox1))->EndInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown5))->EndInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown4))->EndInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown3))->EndInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown2))->EndInit();
-			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->numericUpDown1))->EndInit();
+			this->resultsPanel->ResumeLayout(false);
+			this->inputPanel->ResumeLayout(false);
+			this->inputPanel->PerformLayout();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->problemImage))->EndInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->threadsInput))->EndInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->epsInput))->EndInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maxStepsInput))->EndInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->gridYInput))->EndInit();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->gridXInput))->EndInit();
 			this->ResumeLayout(false);
 
 		}
@@ -354,11 +354,11 @@ namespace GraduateWork {
 
 	private: SolverParameters ReadSolverParameters() {
 		SolverParameters parameters;
-		parameters.n = Convert::ToInt32(numericUpDown1->Text);
-		parameters.m = Convert::ToInt32(numericUpDown2->Text);
-		parameters.maxSteps = Convert::ToInt32(numericUpDown3->Text);
-		parameters.eps = Convert::ToDouble(numericUpDown4->Text);
-		parameters.threads = Convert::ToInt32(numericUpDown5->Text);
+		parameters.n = Convert::ToInt32(gridXInput->Text);
+		parameters.m = Convert::ToInt32(gridYInput->Text);
+		parameters.maxSteps = Convert::ToInt32(maxStepsInput->Text);
+		parameters.eps = Convert::ToDouble(epsInput->Text);
+		parameters.threads = Convert::ToInt32(threadsInput->Text);
 		return parameters;
 	}
 
@@ -392,8 +392,8 @@ namespace GraduateWork {
 	private: void DisplayResultOnMessageBox(AlgorithmView^ view) {
 		String^ message = view->Name + L" алгоритм завершил работу\n\n";
 		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
-		message += L"разбиений по x: n = " + numericUpDown1->Text + L" и числом разбиений по y: m = " + numericUpDown2->Text + "\n\n";
-		message += L"Критерий выхода из метода по точности: eps = " + numericUpDown4->Text + "\n\n";
+		message += L"разбиений по x: n = " + gridXInput->Text + L" и числом разбиений по y: m = " + gridYInput->Text + "\n\n";
+		message += L"Критерий выхода из метода по точности: eps = " + epsInput->Text + "\n\n";
 		message += L"На решение было затрачено: N = " + view->StepCount + L" итерации\n\n";
 		message += L"Достигнутая точность метода = " + RoundResult(view->Accuracy) + "\n\n";
 		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + RoundResult(view->DiscMax) + "\n\n";
@@ -431,8 +431,8 @@ namespace GraduateWork {
 		view->Error = result.error;
 		view->Runtime = result.runtime;
 		view->SlaeAccuracy = result.slaeAccuracy;
-		view->PlotTitle = view->PlotTitlePrefix + L"\nСетка (" + numericUpDown1->Text
-			+ L", " + numericUpDown2->Text + L")";
+		view->PlotTitle = view->PlotTitlePrefix + L"\nСетка (" + gridXInput->Text
+			+ L", " + gridYInput->Text + L")";
 
 		view->ResultPanel->ShowResult(view->StepCount, view->Accuracy, view->Error,
 			view->DiscMax, view->SlaeAccuracy, view->Runtime);
