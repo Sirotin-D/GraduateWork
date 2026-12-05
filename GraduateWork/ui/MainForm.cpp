@@ -1,4 +1,4 @@
-#include "MyForm.h"
+#include "MainForm.h"
 
 using namespace System;
 using namespace System::Windows::Forms;
@@ -10,6 +10,6 @@ void main()
 	Application::EnableVisualStyles();
 	Application::SetCompatibleTextRenderingDefault(false);
 
-	GraduateWork::MyForm form;
+	GraduateWork::MainForm form;
 	Application::Run(% form);
 }

@@ -18,9 +18,9 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 
 	/// <summary>
-	/// Сводка для MyForm
+	/// Сводка для MainForm
 	/// </summary>
-	public ref class MyForm : public System::Windows::Forms::Form
+	public ref class MainForm : public System::Windows::Forms::Form
 	{
 		ResultMessageBox^ resultMessage = gcnew ResultMessageBox;
 		ProgressForm^ progressForm = gcnew ProgressForm;
@@ -33,7 +33,7 @@ namespace GraduateWork {
 		literal String^ ParallelFileName = L"out_parallel.txt";
 		literal String^ ParallelPlotTitlePrefix = L"График численного решения для параллельного алгоритма";
 	public:
-		MyForm(void)
+		MainForm(void)
 		{
 			InitializeComponent();
 			serialView = gcnew AlgorithmView(SerialAlgorithmName, false,
@@ -48,7 +48,7 @@ namespace GraduateWork {
 		/// <summary>
 		/// Освободить все используемые ресурсы.
 		/// </summary>
-		~MyForm()
+		~MainForm()
 		{
 			if (components)
 			{
@@ -89,7 +89,7 @@ namespace GraduateWork {
 		/// </summary>
 		void InitializeComponent(void)
 		{
-			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(MyForm::typeid));
+			System::ComponentModel::ComponentResourceManager^ resources = (gcnew System::ComponentModel::ComponentResourceManager(MainForm::typeid));
 			this->parallelGridPanel = (gcnew GraduateWork::SolutionGridPanel());
 			this->serialGridPanel = (gcnew GraduateWork::SolutionGridPanel());
 			this->panel2 = (gcnew System::Windows::Forms::Panel());
@@ -192,9 +192,9 @@ namespace GraduateWork {
 			this->parallelRunPanel->Name = L"parallelRunPanel";
 			this->parallelRunPanel->TabIndex = 13;
 			this->parallelRunPanel->Text = L"Параллельный алгоритм";
-			this->parallelRunPanel->RunClicked += gcnew System::EventHandler(this, &MyForm::parallelRunRequested);
-			this->parallelRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MyForm::parallelSummaryRequested);
-			this->parallelRunPanel->PlotClicked += gcnew System::EventHandler(this, &MyForm::parallelPlotRequested);
+			this->parallelRunPanel->RunClicked += gcnew System::EventHandler(this, &MainForm::parallelRunRequested);
+			this->parallelRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::parallelSummaryRequested);
+			this->parallelRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::parallelPlotRequested);
 			// 
 			// serialRunPanel
 			// 
@@ -203,9 +203,9 @@ namespace GraduateWork {
 			this->serialRunPanel->Name = L"serialRunPanel";
 			this->serialRunPanel->TabIndex = 12;
 			this->serialRunPanel->Text = L"Последовательный алгоритм";
-			this->serialRunPanel->RunClicked += gcnew System::EventHandler(this, &MyForm::serialRunRequested);
-			this->serialRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MyForm::serialSummaryRequested);
-			this->serialRunPanel->PlotClicked += gcnew System::EventHandler(this, &MyForm::serialPlotRequested);
+			this->serialRunPanel->RunClicked += gcnew System::EventHandler(this, &MainForm::serialRunRequested);
+			this->serialRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::serialSummaryRequested);
+			this->serialRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::serialPlotRequested);
 			// 
 			// pictureBox1
 			// 
@@ -326,7 +326,7 @@ namespace GraduateWork {
 			this->label1->TabIndex = 0;
 			this->label1->Text = L"Разбиение сетки по x, n";
 			// 
-			// MyForm
+			// MainForm
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
@@ -338,7 +338,7 @@ namespace GraduateWork {
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (cli::safe_cast<System::Drawing::Icon^>(resources->GetObject(L"$this.Icon")));
 			this->MaximizeBox = false;
-			this->Name = L"MyForm";
+			this->Name = L"MainForm";
 			this->Text = L"Задача Дирихле для уравнения Пуассона. Метод сопряжённых градиентов. Последовател"
 				L"ьная и параллельная реализация";
 			this->panel2->ResumeLayout(false);

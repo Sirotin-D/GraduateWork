@@ -77,7 +77,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ui\MyForm.cpp" />
+    <ClCompile Include="ui\MainForm.cpp" />
     <ClCompile Include="ui\ProgressForm.cpp" />
     <ClCompile Include="ui\ResultMessageBox.cpp" />
   </ItemGroup>
@@ -85,7 +85,7 @@
     <ClInclude Include="ui\AlgorithmView.h" />
     <ClInclude Include="ui\FormProgressSink.h" />
     <ClInclude Include="core\GeneralFunctions.h" />
-    <ClInclude Include="ui\MyForm.h">
+    <ClInclude Include="ui\MainForm.h">
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="core\ParallelAlgorithm.h" />
@@ -100,9 +100,9 @@
     <ClInclude Include="core\Solver.h" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="ui\MyForm.resx">
-      <DependentUpon>ui\MyForm.h</DependentUpon>
-      <LogicalName>GraduateWork.MyForm.resources</LogicalName>
+    <EmbeddedResource Include="ui\MainForm.resx">
+      <DependentUpon>ui\MainForm.h</DependentUpon>
+      <LogicalName>GraduateWork.MainForm.resources</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="ui\ProgressForm.resx">
       <DependentUpon>ui\ProgressForm.h</DependentUpon>
