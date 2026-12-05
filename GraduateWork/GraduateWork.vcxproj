@@ -49,7 +49,8 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>$(ProjectDir)core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)core;$(ProjectDir)plot;$(SolutionDir)Controls\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalUsingDirectories>$(OutDir);%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
       <OpenMPSupport>true</OpenMPSupport>
     </ClCompile>
     <Link>
@@ -76,63 +77,55 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ui\MyForm.cpp" />
-    <ClCompile Include="ui\ProgressForm.cpp" />
-    <ClCompile Include="ui\ResultMessageBox.cpp" />
+    <ClCompile Include="ui\MainForm.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ui\AlgorithmView.h" />
     <ClInclude Include="ui\FormProgressSink.h" />
     <ClInclude Include="core\GeneralFunctions.h" />
-    <ClInclude Include="ui\MyForm.h">
+    <ClInclude Include="ui\MainForm.h">
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="core\ParallelAlgorithm.h" />
-    <ClInclude Include="ui\PlotLauncher.h" />
-    <ClInclude Include="ui\ProgressForm.h">
-      <FileType>CppForm</FileType>
-    </ClInclude>
-    <ClInclude Include="ui\ResultMessageBox.h">
-      <FileType>CppForm</FileType>
-    </ClInclude>
+    <ClInclude Include="plot\PlotLauncher.h" />
     <ClInclude Include="core\SerialAlgorithm.h" />
-    <ClInclude Include="ui\SolutionGridView.h" />
+    <ClInclude Include="plot\PlotDataFile.h" />
     <ClInclude Include="core\Solver.h" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="ui\MyForm.resx">
-      <DependentUpon>ui\MyForm.h</DependentUpon>
-      <LogicalName>GraduateWork.MyForm.resources</LogicalName>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ui\ProgressForm.resx">
-      <DependentUpon>ui\ProgressForm.h</DependentUpon>
-      <LogicalName>GraduateWork.ProgressForm.resources</LogicalName>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ui\ResultMessageBox.resx">
-      <DependentUpon>ui\ResultMessageBox.h</DependentUpon>
-      <LogicalName>GraduateWork.ResultMessageBox.resources</LogicalName>
+    <EmbeddedResource Include="ui\MainForm.resx">
+      <DependentUpon>ui\MainForm.h</DependentUpon>
+      <LogicalName>GraduateWork.MainForm.resources</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <None Include="scripts\show_plot.py" />
+    <None Include="plot\show_plot.py" />
   </ItemGroup>
   <ItemGroup>
-    <PlotScript Include="scripts\*.py" />
+    <PlotScript Include="plot\*.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Controls\Controls.vcxproj">
+      <Project>{3c5b0437-9a76-48fb-87af-ceed8ce02ce9}</Project>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
   <!-- None items are not deployed by the C++ build, and the application resolves the
-       scripts relative to the executable, so copy them there after every build. The
-       folder is emptied first because Copy only ever adds: a script dropped from the
-       project would otherwise sit in the output next to its replacement for good. -->
-  <Target Name="CopyPlotScripts" AfterTargets="Build">
-    <RemoveDir Directories="$(OutDir)scripts" />
-    <Copy SourceFiles="@(PlotScript)" DestinationFolder="$(OutDir)scripts" />
+       plotting script relative to the executable, so copy it there after every build.
+       The folder is emptied first because Copy only ever adds: a script dropped from
+       the project would otherwise sit in the output next to its replacement for good. -->
+  <Target Name="CopyPlotScript" AfterTargets="Build">
+    <RemoveDir Directories="$(OutDir)plot" />
+    <Copy SourceFiles="@(PlotScript)" DestinationFolder="$(OutDir)plot" />
   </Target>
-  <!-- Neither folder is tracked by the build: the scripts are put there by the target
+  <!-- Neither folder is tracked by the build: the script is put there by the target
        above, and the data files are written by the running application. A clean removes
        only what it tracked, so remove both explicitly. -->
   <Target Name="CleanDeployedFiles" AfterTargets="Clean">
-    <RemoveDir Directories="$(OutDir)generated;$(OutDir)scripts" />
+    <RemoveDir Directories="$(OutDir)generated;$(OutDir)plot" />
   </Target>
 </Project>

@@ -34,7 +34,8 @@ namespace GraduateWork {
 				delete components;
 			}
 		}
-	public: System::Windows::Forms::ProgressBar^ progressBar1;
+	private: System::Windows::Forms::ProgressBar^ progressBar1;
+	private: int reportingStride;
 	private: System::Windows::Forms::Label^ statusLabel;
 	protected:
 
@@ -92,6 +93,23 @@ namespace GraduateWork {
 	public: void SetStatus(System::String^ text) {
 		statusLabel->Text = text;
 		statusLabel->Update();
+	}
+
+	public: void Start(int maxStep) {
+		progressBar1->Value = 0;
+		progressBar1->Maximum = maxStep;
+		reportingStride = maxStep / progressBar1->Width > 0
+			? maxStep / progressBar1->Width : 1;
+	}
+
+	public: void ReportStep(int step) {
+		if (step % reportingStride == 0) {
+			progressBar1->Value = step;
+		}
+	}
+
+	public: void Finish() {
+		progressBar1->Value = progressBar1->Maximum;
 	}
 	};
 }

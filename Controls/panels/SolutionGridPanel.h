@@ -1,0 +1,122 @@
+#pragma once
+#include "AccentPanel.h"
+
+namespace GraduateWork {
+
+	using namespace System;
+	using namespace System::Drawing;
+	using namespace System::Windows::Forms;
+
+	public ref class SolutionGridPanel : public AccentPanel
+	{
+	public:
+		SolutionGridPanel()
+		{
+			grid = gcnew DataGridView();
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(grid))->BeginInit();
+			grid->AllowUserToAddRows = false;
+			grid->AllowUserToDeleteRows = false;
+			grid->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::None;
+			grid->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::None;
+			grid->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
+			grid->ColumnHeadersVisible = false;
+			grid->DefaultCellStyle->BackColor = Color::LightGreen;
+			grid->Font = gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9);
+			grid->Location = System::Drawing::Point(13, 21);
+			grid->ReadOnly = true;
+			grid->RowHeadersVisible = false;
+			grid->Size = System::Drawing::Size(840, 270);
+			grid->TabIndex = 0;
+			grid->VirtualMode = true;
+			grid->CellValueNeeded += gcnew DataGridViewCellValueEventHandler(
+				this, &SolutionGridPanel::SupplyCellValue);
+			(cli::safe_cast<System::ComponentModel::ISupportInitialize^>(grid))->EndInit();
+
+			this->SuspendLayout();
+			this->Controls->Add(grid);
+			this->Font = gcnew System::Drawing::Font(L"Georgia", 10, FontStyle::Bold);
+			this->Size = System::Drawing::Size(860, 300);
+			this->TabStop = false;
+			this->ResumeLayout(false);
+
+			AccentColor = System::Drawing::SystemColors::Control;
+		}
+
+		void ShowSolution(cli::array<double, 2>^ cells, cli::array<double>^ columnValues,
+			cli::array<double>^ rowValues)
+		{
+			this->cells = cells;
+			this->columnValues = columnValues;
+			this->rowValues = rowValues;
+
+			grid->SuspendLayout();
+			grid->RowCount = 0;
+			grid->ColumnCount = cells->GetLength(1) + 2;
+			grid->RowCount = cells->GetLength(0) + 2;
+
+			for (int column = 0; column < grid->ColumnCount; column++) {
+				grid->Columns[column]->Width = ColumnWidth;
+			}
+			grid->Columns[0]->DefaultCellStyle->BackColor = SystemColors::GradientInactiveCaption;
+			grid->Columns[1]->DefaultCellStyle->BackColor = SystemColors::GradientInactiveCaption;
+			grid->Rows[0]->DefaultCellStyle->BackColor = Color::PaleVioletRed;
+			grid->Rows[1]->DefaultCellStyle->BackColor = Color::PaleVioletRed;
+			for (int row = 0; row < 2; row++) {
+				for (int column = 0; column < 2; column++) {
+					grid->Rows[row]->Cells[column]->Style->BackColor = SystemColors::Window;
+				}
+			}
+
+			grid->ResumeLayout();
+			grid->Invalidate();
+		}
+
+	protected:
+		void ApplyAccent(Color value) override { grid->BackgroundColor = value; }
+
+	private:
+		literal int ColumnWidth = 62;
+
+		void SupplyCellValue(Object^ sender, DataGridViewCellValueEventArgs^ e)
+		{
+			int row = e->RowIndex;
+			int column = e->ColumnIndex;
+
+			if (cells == nullptr
+				|| row >= cells->GetLength(0) + 2
+				|| column >= cells->GetLength(1) + 2) {
+				return;
+			}
+
+			if (row == 0 && column == 1) {
+				e->Value = Convert::ToString("i");
+			}
+			else if (row == 1 && column == 0) {
+				e->Value = Convert::ToString("j");
+			}
+			else if (row == 1 && column == 1) {
+				e->Value = Convert::ToString("Y / X");
+			}
+			else if (row == 0 && column >= 2) {
+				e->Value = Convert::ToString(column - 2);
+			}
+			else if (row == 1 && column >= 2) {
+				e->Value = columnValues[column - 2];
+			}
+			else if (row >= 2 && column == 0) {
+				e->Value = cells->GetLength(0) + 1 - row;
+			}
+			else if (row >= 2 && column == 1) {
+				e->Value = rowValues[row - 2];
+			}
+			else if (row >= 2 && column >= 2) {
+				e->Value = cells[row - 2, column - 2];
+			}
+		}
+
+		DataGridView^ grid;
+		cli::array<double, 2>^ cells;
+		cli::array<double>^ columnValues;
+		cli::array<double>^ rowValues;
+	};
+}
