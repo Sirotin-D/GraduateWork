@@ -362,126 +362,21 @@ namespace GraduateWork {
 		}
 #pragma endregion
 
-	private: SolverParameters ReadSolverParameters() {
-		SolverParameters parameters;
-		parameters.n = Convert::ToInt32(gridXInput->Text);
-		parameters.m = Convert::ToInt32(gridYInput->Text);
-		parameters.maxSteps = Convert::ToInt32(maxStepsInput->Text);
-		parameters.eps = Convert::ToDouble(epsInput->Text);
-		parameters.threads = Convert::ToInt32(threadsInput->Text);
-		return parameters;
-	}
-
+	private: SolverParameters ReadSolverParameters();
 	private: static void ShowSolution(SolutionGridPanel^ panel, const matrix& V,
-		const SolverParameters& parameters) {
-		const int n = (int)parameters.n;
-		const int m = (int)parameters.m;
-		const double h = parameters.h();
-		const double k = parameters.k();
-
-		cli::array<double, 2>^ cells = gcnew cli::array<double, 2>(m + 1, n + 1);
-		for (int j = 0; j <= m; j++) {
-			for (int i = 0; i <= n; i++) {
-				cells[m - j, i] = ceil(V[j][i] * 1000) / 1000;
-			}
-		}
-
-		cli::array<double>^ columnValues = gcnew cli::array<double>(n + 1);
-		for (int i = 0; i <= n; i++) {
-			columnValues[i] = floor((parameters.a + i * h) * 1000) / 1000;
-		}
-
-		cli::array<double>^ rowValues = gcnew cli::array<double>(m + 1);
-		for (int j = 0; j <= m; j++) {
-			rowValues[j] = floor((parameters.c + (m - j) * k) * 1000) / 1000;
-		}
-
-		panel->ShowSolution(cells, columnValues, rowValues);
-	}
-
-	private: void DisplayResultOnMessageBox(AlgorithmView^ view) {
-		resultMessage->ShowMessage(String::Format(SummaryTemplate,
-			gcnew cli::array<Object^> {
-				view->Name, gridXInput->Text, gridYInput->Text, epsInput->Text,
-				view->StepCount, RoundResult(view->Accuracy), RoundResult(view->DiscMax),
-				RoundResult(view->Error), view->Runtime
-			}));
-	}
-
-	private: static void ShowExactSolutionMessage() {
-		String^ mess = L"Норма невязки меньше параметра " + BETHA
-			+ L"\n Считается, что найдено точное решение разностной схемы";
-		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
-	}
-
-	private: SolverResult Compute(AlgorithmView^ view, const SolverParameters& parameters) {
-		progressForm->Show();
-		progressForm->SetStatus(L"Вычисление");
-		progressForm->Start(parameters.maxSteps);
-		FormProgressSink progress(progressForm);
-
-		SolverResult result = view->IsParallel ? SolveParallel(parameters, progress)
-			: SolveSerial(parameters, progress);
-
-		progressForm->Finish();
-		return result;
-	}
-
+		const SolverParameters& parameters);
+	private: void DisplayResultOnMessageBox(AlgorithmView^ view);
+	private: static void ShowExactSolutionMessage();
+	private: SolverResult Compute(AlgorithmView^ view, const SolverParameters& parameters);
 	private: void Publish(AlgorithmView^ view, const SolverResult& result,
-		const SolverParameters& parameters) {
-		view->StepCount = result.stepCount;
-		view->Accuracy = result.accuracy;
-		view->DiscMax = result.discMax;
-		view->Error = result.error;
-		view->Runtime = result.runtime;
-		view->SlaeAccuracy = result.slaeAccuracy;
-		view->PlotTitle = view->PlotTitlePrefix + L"\nСетка (" + gridXInput->Text
-			+ L", " + gridYInput->Text + L")";
-
-		view->ResultPanel->ShowResult(view->StepCount, view->Accuracy, view->Error,
-			view->DiscMax, view->SlaeAccuracy, view->Runtime);
-
-		progressForm->SetStatus(L"Построение таблицы");
-		ShowSolution(view->GridPanel, result.V, parameters);
-
-		SolutionFile::Write(result.V, view->FileName, parameters);
-
-		progressForm->Hide();
-	}
-
-	private: void RunAlgorithm(AlgorithmView^ view) {
-		view->RunPanel->EnableResultButtons();
-		resultMessage->Hide();
-
-		SolverParameters parameters = ReadSolverParameters();
-		SolverResult result = Compute(view, parameters);
-
-		if (result.exactSolution) {
-			ShowExactSolutionMessage();
-		}
-
-		Publish(view, result, parameters);
-		DisplayResultOnMessageBox(view);
-	}
-
-	private: System::Void serialRunRequested(System::Object^ sender, System::EventArgs^ e) {
-		RunAlgorithm(serialView);
-	}
-	private: System::Void serialSummaryRequested(System::Object^ sender, System::EventArgs^ e) {
-		DisplayResultOnMessageBox(serialView);
-	}
-	private: System::Void serialPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(SolutionFile::PathOf(serialView->FileName), serialView->PlotTitle);
-	}
-	private: System::Void parallelRunRequested(System::Object^ sender, System::EventArgs^ e) {
-		RunAlgorithm(parallelView);
-	}
-	private: System::Void parallelSummaryRequested(System::Object^ sender, System::EventArgs^ e) {
-		DisplayResultOnMessageBox(parallelView);
-	}
-	private: System::Void parallelPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(SolutionFile::PathOf(parallelView->FileName), parallelView->PlotTitle);
-	}
+		const SolverParameters& parameters);
+	private: void RunAlgorithm(AlgorithmView^ view);
+	private: System::Void serialRunRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void serialSummaryRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void serialPlotRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void parallelRunRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void parallelSummaryRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void parallelPlotRequested(System::Object^ sender, System::EventArgs^ e);
 	};
 
 };
