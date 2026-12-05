@@ -49,7 +49,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)panels;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)panels;$(ProjectDir)utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <AdditionalDependencies />
@@ -82,7 +82,7 @@
     <ClInclude Include="panels\AccentPanel.h" />
     <ClInclude Include="panels\AlgorithmResultPanel.h" />
     <ClInclude Include="panels\AlgorithmRunPanel.h" />
-    <ClInclude Include="NumberFormat.h" />
+    <ClInclude Include="utils\NumberFormat.h" />
     <ClInclude Include="dialogs\ProgressForm.h">
       <FileType>CppForm</FileType>
     </ClInclude>

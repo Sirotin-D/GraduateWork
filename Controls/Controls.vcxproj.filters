@@ -7,6 +7,9 @@
     <Filter Include="Dialogs">
       <UniqueIdentifier>{B41D9C25-7E08-4F3C-8A62-5D4E1F0B93A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Utils">
+      <UniqueIdentifier>{6A3E8B71-14CF-4D92-B0E5-37C6A2D8F419}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Controls.cpp" />
@@ -27,7 +30,9 @@
     <ClInclude Include="panels\AlgorithmRunPanel.h">
       <Filter>Panels</Filter>
     </ClInclude>
-    <ClInclude Include="NumberFormat.h" />
+    <ClInclude Include="utils\NumberFormat.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
     <ClInclude Include="dialogs\ProgressForm.h">
       <Filter>Dialogs</Filter>
     </ClInclude>
