@@ -1,7 +1,5 @@
 ﻿#pragma once
 #include "Solver.h"
-#include "ResultMessageBox.h"
-#include "ProgressForm.h"
 #include "PlotLauncher.h"
 #include "FormProgressSink.h"
 #include "NumberFormat.h"

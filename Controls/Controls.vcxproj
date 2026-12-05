@@ -74,12 +74,30 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Controls.cpp" />
+    <ClCompile Include="ProgressForm.cpp" />
+    <ClCompile Include="ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AlgorithmResultPanel.h" />
     <ClInclude Include="AlgorithmRunPanel.h" />
     <ClInclude Include="NumberFormat.h" />
+    <ClInclude Include="ProgressForm.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="ResultMessageBox.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
     <ClInclude Include="SolutionGridPanel.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="ProgressForm.resx">
+      <DependentUpon>ProgressForm.h</DependentUpon>
+      <LogicalName>GraduateWork.ProgressForm.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ResultMessageBox.resx">
+      <DependentUpon>ResultMessageBox.h</DependentUpon>
+      <LogicalName>GraduateWork.ResultMessageBox.resources</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

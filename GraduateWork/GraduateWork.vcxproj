@@ -78,8 +78,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ui\MainForm.cpp" />
-    <ClCompile Include="ui\ProgressForm.cpp" />
-    <ClCompile Include="ui\ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ui\AlgorithmView.h" />
@@ -90,12 +88,6 @@
     </ClInclude>
     <ClInclude Include="core\ParallelAlgorithm.h" />
     <ClInclude Include="ui\PlotLauncher.h" />
-    <ClInclude Include="ui\ProgressForm.h">
-      <FileType>CppForm</FileType>
-    </ClInclude>
-    <ClInclude Include="ui\ResultMessageBox.h">
-      <FileType>CppForm</FileType>
-    </ClInclude>
     <ClInclude Include="core\SerialAlgorithm.h" />
     <ClInclude Include="core\Solver.h" />
   </ItemGroup>
@@ -103,14 +95,6 @@
     <EmbeddedResource Include="ui\MainForm.resx">
       <DependentUpon>ui\MainForm.h</DependentUpon>
       <LogicalName>GraduateWork.MainForm.resources</LogicalName>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ui\ProgressForm.resx">
-      <DependentUpon>ui\ProgressForm.h</DependentUpon>
-      <LogicalName>GraduateWork.ProgressForm.resources</LogicalName>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ui\ResultMessageBox.resx">
-      <DependentUpon>ui\ResultMessageBox.h</DependentUpon>
-      <LogicalName>GraduateWork.ResultMessageBox.resources</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>

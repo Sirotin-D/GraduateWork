@@ -2,11 +2,19 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="Controls.cpp" />
+    <ClCompile Include="ProgressForm.cpp" />
+    <ClCompile Include="ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AlgorithmResultPanel.h" />
     <ClInclude Include="AlgorithmRunPanel.h" />
     <ClInclude Include="NumberFormat.h" />
+    <ClInclude Include="ProgressForm.h" />
+    <ClInclude Include="ResultMessageBox.h" />
     <ClInclude Include="SolutionGridPanel.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="ProgressForm.resx" />
+    <EmbeddedResource Include="ResultMessageBox.resx" />
   </ItemGroup>
 </Project>

@@ -15,12 +15,6 @@
     <ClCompile Include="ui\MainForm.cpp">
       <Filter>UI</Filter>
     </ClCompile>
-    <ClCompile Include="ui\ProgressForm.cpp">
-      <Filter>UI</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\ResultMessageBox.cpp">
-      <Filter>UI</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\GeneralFunctions.h">
@@ -47,12 +41,6 @@
     <ClInclude Include="ui\PlotLauncher.h">
       <Filter>UI</Filter>
     </ClInclude>
-    <ClInclude Include="ui\ProgressForm.h">
-      <Filter>UI</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\ResultMessageBox.h">
-      <Filter>UI</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="scripts\show_plot.py">
@@ -61,12 +49,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="ui\MainForm.resx">
-      <Filter>UI</Filter>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ui\ProgressForm.resx">
-      <Filter>UI</Filter>
-    </EmbeddedResource>
-    <EmbeddedResource Include="ui\ResultMessageBox.resx">
       <Filter>UI</Filter>
     </EmbeddedResource>
   </ItemGroup>

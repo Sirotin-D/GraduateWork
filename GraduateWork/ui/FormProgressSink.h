@@ -1,6 +1,6 @@
 #pragma once
 #include "Solver.h"
-#include "ProgressForm.h"
+#using <Controls.dll>
 #include <vcclr.h>
 
 namespace GraduateWork {
