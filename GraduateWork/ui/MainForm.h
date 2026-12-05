@@ -29,6 +29,16 @@ namespace GraduateWork {
 		literal String^ ParallelAlgorithmName = L"Параллельный";
 		literal String^ ParallelFileName = L"out_parallel.txt";
 		literal String^ ParallelPlotTitlePrefix = L"График численного решения для параллельного алгоритма";
+		literal String^ SummaryTemplate =
+			L"{0} алгоритм завершил работу\n\n"
+			L"Для решения тестовой задачи использована сетка с числом\n\n"
+			L"разбиений по x: n = {1} и числом разбиений по y: m = {2}\n\n"
+			L"Критерий выхода из метода по точности: eps = {3}\n\n"
+			L"На решение было затрачено: N = {4} итерации\n\n"
+			L"Достигнутая точность метода = {5}\n\n"
+			L"Чебышевская норма невязки СЛАУ: ||r|| = {6}\n\n"
+			L"Общая погрешность задачи: {7}\n\n"
+			L"Общее время выполнения итерационного процесса: \n{8} секунд\n\n";
 	public:
 		MainForm(void)
 		{
@@ -390,17 +400,12 @@ namespace GraduateWork {
 	}
 
 	private: void DisplayResultOnMessageBox(AlgorithmView^ view) {
-		String^ message = view->Name + L" алгоритм завершил работу\n\n";
-		message += L"Для решения тестовой задачи использована сетка с числом\n\n";
-		message += L"разбиений по x: n = " + gridXInput->Text + L" и числом разбиений по y: m = " + gridYInput->Text + "\n\n";
-		message += L"Критерий выхода из метода по точности: eps = " + epsInput->Text + "\n\n";
-		message += L"На решение было затрачено: N = " + view->StepCount + L" итерации\n\n";
-		message += L"Достигнутая точность метода = " + RoundResult(view->Accuracy) + "\n\n";
-		message += L"Чебышевская норма невязки СЛАУ: ||r|| = " + RoundResult(view->DiscMax) + "\n\n";
-		message += L"Общая погрешность задачи: " + RoundResult(view->Error) + "\n\n";
-		message += L"Общее время выполнения итерационного процесса: \n" + view->Runtime + L" секунд\n\n";
-
-		resultMessage->ShowMessage(message);
+		resultMessage->ShowMessage(String::Format(SummaryTemplate,
+			gcnew cli::array<Object^> {
+				view->Name, gridXInput->Text, gridYInput->Text, epsInput->Text,
+				view->StepCount, RoundResult(view->Accuracy), RoundResult(view->DiscMax),
+				RoundResult(view->Error), view->Runtime
+			}));
 	}
 
 	private: void RunAlgorithm(AlgorithmView^ view) {
