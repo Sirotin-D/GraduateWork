@@ -408,12 +408,13 @@ namespace GraduateWork {
 			}));
 	}
 
-	private: void RunAlgorithm(AlgorithmView^ view) {
-		view->RunPanel->EnableResultButtons();
-		resultMessage->Hide();
+	private: static void ShowExactSolutionMessage() {
+		String^ mess = L"Норма невязки меньше параметра " + BETHA
+			+ L"\n Считается, что найдено точное решение разностной схемы";
+		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
+	}
 
-		SolverParameters parameters = ReadSolverParameters();
-
+	private: SolverResult Compute(AlgorithmView^ view, const SolverParameters& parameters) {
 		progressForm->Show();
 		progressForm->SetStatus(L"Вычисление");
 		progressForm->Start(parameters.maxSteps);
@@ -423,13 +424,11 @@ namespace GraduateWork {
 			: SolveSerial(parameters, progress);
 
 		progressForm->Finish();
+		return result;
+	}
 
-		if (result.exactSolution) {
-			String^ mess = L"Норма невязки меньше параметра " + BETHA
-				+ L"\n Считается, что найдено точное решение разностной схемы";
-			MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
-		}
-
+	private: void Publish(AlgorithmView^ view, const SolverResult& result,
+		const SolverParameters& parameters) {
 		view->StepCount = result.stepCount;
 		view->Accuracy = result.accuracy;
 		view->DiscMax = result.discMax;
@@ -448,7 +447,20 @@ namespace GraduateWork {
 		SolutionFile::Write(result.V, view->FileName, parameters);
 
 		progressForm->Hide();
+	}
 
+	private: void RunAlgorithm(AlgorithmView^ view) {
+		view->RunPanel->EnableResultButtons();
+		resultMessage->Hide();
+
+		SolverParameters parameters = ReadSolverParameters();
+		SolverResult result = Compute(view, parameters);
+
+		if (result.exactSolution) {
+			ShowExactSolutionMessage();
+		}
+
+		Publish(view, result, parameters);
 		DisplayResultOnMessageBox(view);
 	}
 
