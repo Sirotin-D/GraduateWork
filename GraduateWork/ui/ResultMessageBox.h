@@ -34,7 +34,7 @@ namespace GraduateWork {
 				delete components;
 			}
 		}
-	public: System::Windows::Forms::Label^ label1;
+	private: System::Windows::Forms::Label^ label1;
 	private: System::Windows::Forms::Button^ button1;
 	public:
 	protected:
@@ -96,6 +96,11 @@ namespace GraduateWork {
 
 		}
 #pragma endregion
+	public: void ShowMessage(System::String^ text) {
+		label1->Text = text;
+		Show();
+	}
+
 	private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
 		this->Hide();
 	}

@@ -422,8 +422,7 @@ namespace GraduateWork {
 		message += L"Общая погрешность задачи: " + RoundResult(view->Error) + "\n\n";
 		message += L"Общее время выполнения итерационного процесса: \n" + view->Runtime + L" секунд\n\n";
 
-		resultMessage->Show();
-		resultMessage->label1->Text = message;
+		resultMessage->ShowMessage(message);
 	}
 
 	private: void RunAlgorithm(AlgorithmView^ view) {
@@ -434,14 +433,13 @@ namespace GraduateWork {
 
 		progressForm->Show();
 		progressForm->SetStatus(L"Вычисление");
-		progressForm->progressBar1->Value = 0;
-		progressForm->progressBar1->Maximum = parameters.maxSteps;
-		FormProgressSink progress(progressForm, parameters.maxSteps);
+		progressForm->Start(parameters.maxSteps);
+		FormProgressSink progress(progressForm);
 
 		SolverResult result = view->IsParallel ? SolveParallel(parameters, progress)
 			: SolveSerial(parameters, progress);
 
-		progressForm->progressBar1->Value = parameters.maxSteps;
+		progressForm->Finish();
 
 		if (result.exactSolution) {
 			String^ mess = L"Норма невязки меньше параметра " + BETHA
