@@ -75,29 +75,29 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Controls.cpp" />
-    <ClCompile Include="ProgressForm.cpp" />
-    <ClCompile Include="ResultMessageBox.cpp" />
+    <ClCompile Include="dialogs\ProgressForm.cpp" />
+    <ClCompile Include="dialogs\ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="panels\AccentPanel.h" />
     <ClInclude Include="panels\AlgorithmResultPanel.h" />
     <ClInclude Include="panels\AlgorithmRunPanel.h" />
     <ClInclude Include="NumberFormat.h" />
-    <ClInclude Include="ProgressForm.h">
+    <ClInclude Include="dialogs\ProgressForm.h">
       <FileType>CppForm</FileType>
     </ClInclude>
-    <ClInclude Include="ResultMessageBox.h">
+    <ClInclude Include="dialogs\ResultMessageBox.h">
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="panels\SolutionGridPanel.h" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="ProgressForm.resx">
-      <DependentUpon>ProgressForm.h</DependentUpon>
+    <EmbeddedResource Include="dialogs\ProgressForm.resx">
+      <DependentUpon>dialogs\ProgressForm.h</DependentUpon>
       <LogicalName>GraduateWork.ProgressForm.resources</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="ResultMessageBox.resx">
-      <DependentUpon>ResultMessageBox.h</DependentUpon>
+    <EmbeddedResource Include="dialogs\ResultMessageBox.resx">
+      <DependentUpon>dialogs\ResultMessageBox.h</DependentUpon>
       <LogicalName>GraduateWork.ResultMessageBox.resources</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
