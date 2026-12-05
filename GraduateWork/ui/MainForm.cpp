@@ -58,7 +58,12 @@ namespace GraduateWork {
 		MessageBox::Show(mess, L"Найдено точное решение разностной схемы", MessageBoxButtons::OK, MessageBoxIcon::Information);
 	}
 
-	SolverResult MainForm::Compute(AlgorithmView^ view, const SolverParameters& parameters) {
+	void MainForm::RunAlgorithm(AlgorithmView^ view) {
+		view->RunPanel->EnableResultButtons();
+		resultMessage->Hide();
+
+		SolverParameters parameters = ReadSolverParameters();
+
 		progressForm->Show();
 		progressForm->SetStatus(L"Вычисление");
 		progressForm->Start(parameters.maxSteps);
@@ -68,11 +73,11 @@ namespace GraduateWork {
 			: SolveSerial(parameters, progress);
 
 		progressForm->Finish();
-		return result;
-	}
 
-	void MainForm::Publish(AlgorithmView^ view, const SolverResult& result,
-		const SolverParameters& parameters) {
+		if (result.exactSolution) {
+			ShowExactSolutionMessage();
+		}
+
 		view->StepCount = result.stepCount;
 		view->Accuracy = result.accuracy;
 		view->DiscMax = result.discMax;
@@ -87,24 +92,10 @@ namespace GraduateWork {
 
 		progressForm->SetStatus(L"Построение таблицы");
 		ShowSolution(view->GridPanel, result.V, parameters);
-
 		PlotDataFile::Write(result.V, view->FileName, parameters);
 
 		progressForm->Hide();
-	}
 
-	void MainForm::RunAlgorithm(AlgorithmView^ view) {
-		view->RunPanel->EnableResultButtons();
-		resultMessage->Hide();
-
-		SolverParameters parameters = ReadSolverParameters();
-		SolverResult result = Compute(view, parameters);
-
-		if (result.exactSolution) {
-			ShowExactSolutionMessage();
-		}
-
-		Publish(view, result, parameters);
 		DisplayResultOnMessageBox(view);
 	}
 

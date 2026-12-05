@@ -367,9 +367,6 @@ namespace GraduateWork {
 		const SolverParameters& parameters);
 	private: void DisplayResultOnMessageBox(AlgorithmView^ view);
 	private: static void ShowExactSolutionMessage();
-	private: SolverResult Compute(AlgorithmView^ view, const SolverParameters& parameters);
-	private: void Publish(AlgorithmView^ view, const SolverResult& result,
-		const SolverParameters& parameters);
 	private: void RunAlgorithm(AlgorithmView^ view);
 	private: System::Void serialRunRequested(System::Object^ sender, System::EventArgs^ e);
 	private: System::Void serialSummaryRequested(System::Object^ sender, System::EventArgs^ e);
