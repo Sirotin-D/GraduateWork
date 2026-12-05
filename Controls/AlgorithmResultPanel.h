@@ -57,21 +57,26 @@ namespace GraduateWork {
 	private:
 		literal int CaptionLeft = 6;
 		literal int ValueLeft = 198;
+		literal int ValueWidth = 193;
+		literal int ValueHeight = 24;
 		literal int FirstRowTop = 30;
-		literal int RowPitch = 35;
-		literal int ValueOffset = -4;
+		literal int RowHeight = 35;
 		literal int RowCount = 6;
 
-		static int RowTop(int row) { return FirstRowTop + row * RowPitch; }
+		static int CenteredTop(int row, int height)
+		{
+			return FirstRowTop + row * RowHeight + (RowHeight - height) / 2;
+		}
 
 		void AddCaption(String^ text, int row)
 		{
 			Label^ caption = gcnew Label();
 			caption->AutoSize = true;
 			caption->Font = gcnew System::Drawing::Font(L"Georgia", 9, FontStyle::Bold);
-			caption->Location = System::Drawing::Point(CaptionLeft, RowTop(row));
 			caption->TabIndex = row;
 			caption->Text = text;
+			caption->Location = System::Drawing::Point(CaptionLeft,
+				CenteredTop(row, caption->GetPreferredSize(System::Drawing::Size::Empty).Height));
 			this->Controls->Add(caption);
 		}
 
@@ -80,9 +85,9 @@ namespace GraduateWork {
 			Label^ value = gcnew Label();
 			value->BackColor = Color::Gainsboro;
 			value->Font = gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9);
-			value->Location = System::Drawing::Point(ValueLeft, RowTop(row) + ValueOffset);
+			value->Location = System::Drawing::Point(ValueLeft, CenteredTop(row, ValueHeight));
 			value->Margin = System::Windows::Forms::Padding(5, 0, 5, 0);
-			value->Size = System::Drawing::Size(193, 24);
+			value->Size = System::Drawing::Size(ValueWidth, ValueHeight);
 			value->TabIndex = RowCount + row;
 			value->Visible = false;
 			return value;
