@@ -199,9 +199,9 @@ namespace GraduateWork {
 			this->parallelRunPanel->Name = L"parallelRunPanel";
 			this->parallelRunPanel->TabIndex = 13;
 			this->parallelRunPanel->Text = L"Параллельный алгоритм";
-			this->parallelRunPanel->RunClicked += gcnew System::EventHandler(this, &MainForm::parallelRunRequested);
-			this->parallelRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::parallelSummaryRequested);
-			this->parallelRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::parallelPlotRequested);
+			this->parallelRunPanel->RunClicked += gcnew System::EventHandler(this, &MainForm::runRequested);
+			this->parallelRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::summaryRequested);
+			this->parallelRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::plotRequested);
 			// 
 			// serialRunPanel
 			// 
@@ -210,9 +210,9 @@ namespace GraduateWork {
 			this->serialRunPanel->Name = L"serialRunPanel";
 			this->serialRunPanel->TabIndex = 12;
 			this->serialRunPanel->Text = L"Последовательный алгоритм";
-			this->serialRunPanel->RunClicked += gcnew System::EventHandler(this, &MainForm::serialRunRequested);
-			this->serialRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::serialSummaryRequested);
-			this->serialRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::serialPlotRequested);
+			this->serialRunPanel->RunClicked += gcnew System::EventHandler(this, &MainForm::runRequested);
+			this->serialRunPanel->SummaryClicked += gcnew System::EventHandler(this, &MainForm::summaryRequested);
+			this->serialRunPanel->PlotClicked += gcnew System::EventHandler(this, &MainForm::plotRequested);
 			// 
 			// problemImage
 			// 
@@ -368,12 +368,10 @@ namespace GraduateWork {
 	private: void DisplayResultOnMessageBox(AlgorithmView^ view);
 	private: static void ShowExactSolutionMessage();
 	private: void RunAlgorithm(AlgorithmView^ view);
-	private: System::Void serialRunRequested(System::Object^ sender, System::EventArgs^ e);
-	private: System::Void serialSummaryRequested(System::Object^ sender, System::EventArgs^ e);
-	private: System::Void serialPlotRequested(System::Object^ sender, System::EventArgs^ e);
-	private: System::Void parallelRunRequested(System::Object^ sender, System::EventArgs^ e);
-	private: System::Void parallelSummaryRequested(System::Object^ sender, System::EventArgs^ e);
-	private: System::Void parallelPlotRequested(System::Object^ sender, System::EventArgs^ e);
+	private: AlgorithmView^ ViewOf(System::Object^ sender);
+	private: System::Void runRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void summaryRequested(System::Object^ sender, System::EventArgs^ e);
+	private: System::Void plotRequested(System::Object^ sender, System::EventArgs^ e);
 	};
 
 };

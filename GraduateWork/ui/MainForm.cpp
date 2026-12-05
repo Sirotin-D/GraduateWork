@@ -99,28 +99,21 @@ namespace GraduateWork {
 		DisplayResultOnMessageBox(view);
 	}
 
-	System::Void MainForm::serialRunRequested(System::Object^ sender, System::EventArgs^ e) {
-		RunAlgorithm(serialView);
+	AlgorithmView^ MainForm::ViewOf(System::Object^ sender) {
+		return Object::ReferenceEquals(sender, serialView->RunPanel) ? serialView : parallelView;
 	}
 
-	System::Void MainForm::serialSummaryRequested(System::Object^ sender, System::EventArgs^ e) {
-		DisplayResultOnMessageBox(serialView);
+	System::Void MainForm::runRequested(System::Object^ sender, System::EventArgs^ e) {
+		RunAlgorithm(ViewOf(sender));
 	}
 
-	System::Void MainForm::serialPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(PlotDataFile::PathOf(serialView->FileName), serialView->PlotTitle);
+	System::Void MainForm::summaryRequested(System::Object^ sender, System::EventArgs^ e) {
+		DisplayResultOnMessageBox(ViewOf(sender));
 	}
 
-	System::Void MainForm::parallelRunRequested(System::Object^ sender, System::EventArgs^ e) {
-		RunAlgorithm(parallelView);
-	}
-
-	System::Void MainForm::parallelSummaryRequested(System::Object^ sender, System::EventArgs^ e) {
-		DisplayResultOnMessageBox(parallelView);
-	}
-
-	System::Void MainForm::parallelPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(PlotDataFile::PathOf(parallelView->FileName), parallelView->PlotTitle);
+	System::Void MainForm::plotRequested(System::Object^ sender, System::EventArgs^ e) {
+		AlgorithmView^ view = ViewOf(sender);
+		PlotLauncher::Run(PlotDataFile::PathOf(view->FileName), view->PlotTitle);
 	}
 }
 
