@@ -13,20 +13,20 @@ namespace GraduateWork {
 	public:
 		AlgorithmResultPanel()
 		{
-			stepsValue = CreateValue(27, 6);
-			accuracyValue = CreateValue(62, 7);
-			errorValue = CreateValue(93, 8);
-			discMaxValue = CreateValue(125, 9);
-			slaeAccuracyValue = CreateValue(159, 10);
-			runtimeValue = CreateValue(204, 11);
+			stepsValue = CreateValue(0);
+			accuracyValue = CreateValue(1);
+			errorValue = CreateValue(2);
+			discMaxValue = CreateValue(3);
+			slaeAccuracyValue = CreateValue(4);
+			runtimeValue = CreateValue(5);
 
 			this->SuspendLayout();
-			AddCaption(L"Число итераций", 35, 0);
-			AddCaption(L"Достигнутая точность", 63, 1);
-			AddCaption(L"Общая погрешность", 94, 2);
-			AddCaption(L"Невязка СЛАУ\r\n(норма Чебышева)", 119, 3);
-			AddCaption(L"Погрешность решения\r\nСЛАУ", 159, 4);
-			AddCaption(L"Время выполнения\r\nитерационного процесса, с", 200, 5);
+			AddCaption(L"Число итераций", 0);
+			AddCaption(L"Достигнутая точность", 1);
+			AddCaption(L"Общая погрешность", 2);
+			AddCaption(L"Невязка СЛАУ\r\n(норма Чебышева)", 3);
+			AddCaption(L"Погрешность решения\r\nСЛАУ", 4);
+			AddCaption(L"Время выполнения\r\nитерационного процесса, с", 5);
 			this->Controls->Add(stepsValue);
 			this->Controls->Add(accuracyValue);
 			this->Controls->Add(errorValue);
@@ -57,27 +57,33 @@ namespace GraduateWork {
 	private:
 		literal int CaptionLeft = 6;
 		literal int ValueLeft = 198;
+		literal int FirstRowTop = 30;
+		literal int RowPitch = 35;
+		literal int ValueOffset = -4;
+		literal int RowCount = 6;
 
-		void AddCaption(String^ text, int top, int tabIndex)
+		static int RowTop(int row) { return FirstRowTop + row * RowPitch; }
+
+		void AddCaption(String^ text, int row)
 		{
 			Label^ caption = gcnew Label();
 			caption->AutoSize = true;
 			caption->Font = gcnew System::Drawing::Font(L"Georgia", 9, FontStyle::Bold);
-			caption->Location = System::Drawing::Point(CaptionLeft, top);
-			caption->TabIndex = tabIndex;
+			caption->Location = System::Drawing::Point(CaptionLeft, RowTop(row));
+			caption->TabIndex = row;
 			caption->Text = text;
 			this->Controls->Add(caption);
 		}
 
-		Label^ CreateValue(int top, int tabIndex)
+		Label^ CreateValue(int row)
 		{
 			Label^ value = gcnew Label();
 			value->BackColor = Color::Gainsboro;
 			value->Font = gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9);
-			value->Location = System::Drawing::Point(ValueLeft, top);
+			value->Location = System::Drawing::Point(ValueLeft, RowTop(row) + ValueOffset);
 			value->Margin = System::Windows::Forms::Padding(5, 0, 5, 0);
 			value->Size = System::Drawing::Size(193, 24);
-			value->TabIndex = tabIndex;
+			value->TabIndex = RowCount + row;
 			value->Visible = false;
 			return value;
 		}
