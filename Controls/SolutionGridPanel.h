@@ -1,5 +1,5 @@
 #pragma once
-#include "AlgorithmPanel.h"
+#include "AccentPanel.h"
 
 namespace GraduateWork {
 
@@ -7,7 +7,7 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
 
-	public ref class SolutionGridPanel : public AlgorithmPanel
+	public ref class SolutionGridPanel : public AccentPanel
 	{
 	public:
 		SolutionGridPanel()

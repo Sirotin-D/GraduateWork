@@ -78,7 +78,7 @@
     <ClCompile Include="ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AlgorithmPanel.h" />
+    <ClInclude Include="AccentPanel.h" />
     <ClInclude Include="AlgorithmResultPanel.h" />
     <ClInclude Include="AlgorithmRunPanel.h" />
     <ClInclude Include="NumberFormat.h" />

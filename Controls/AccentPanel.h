@@ -6,7 +6,7 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
 
-	public ref class AlgorithmPanel abstract : public System::Windows::Forms::GroupBox
+	public ref class AccentPanel abstract : public System::Windows::Forms::GroupBox
 	{
 	public:
 		property Color AccentColor
