@@ -1,18 +1,31 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Panels">
+      <UniqueIdentifier>{8F6C1E4A-2D3B-44A1-9E57-0B9D2F1C7A64}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Controls.cpp" />
     <ClCompile Include="ProgressForm.cpp" />
     <ClCompile Include="ResultMessageBox.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AccentPanel.h" />
-    <ClInclude Include="AlgorithmResultPanel.h" />
-    <ClInclude Include="AlgorithmRunPanel.h" />
+    <ClInclude Include="panels\AccentPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="panels\AlgorithmResultPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="panels\AlgorithmRunPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
     <ClInclude Include="NumberFormat.h" />
     <ClInclude Include="ProgressForm.h" />
     <ClInclude Include="ResultMessageBox.h" />
-    <ClInclude Include="SolutionGridPanel.h" />
+    <ClInclude Include="panels\SolutionGridPanel.h">
+      <Filter>Panels</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="ProgressForm.resx" />
