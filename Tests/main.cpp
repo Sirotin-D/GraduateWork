@@ -81,6 +81,187 @@ namespace {
 		return worst;
 	}
 
+	struct OperatorConstants {
+		double param_x;
+		double param_y;
+		double A;
+	};
+
+	OperatorConstants operatorConstants(const SolverParameters& parameters)
+	{
+		OperatorConstants constants;
+		constants.param_x = -parameters.h() * parameters.h();
+		constants.param_y = -parameters.k() * parameters.k();
+		constants.A = -2 * (1 / constants.param_x + 1 / constants.param_y);
+		return constants;
+	}
+
+	matrix interiorField(size_t n, size_t m, double seed)
+	{
+		matrix values;
+		values.assign(m + 1, std::vector<double>(n + 1, 0.0));
+		for (size_t j = 1; j < m; j++) {
+			for (size_t i = 1; i < n; i++) {
+				values[j][i] = std::sin(seed + 0.37 * double(j) + 0.11 * double(i));
+			}
+		}
+		return values;
+	}
+
+	matrix exactSolutionOnGrid(const SolverParameters& parameters)
+	{
+		matrix V;
+		V.assign(parameters.m + 1, std::vector<double>(parameters.n + 1));
+		for (size_t j = 0; j <= parameters.m; j++) {
+			for (size_t i = 0; i <= parameters.n; i++) {
+				V[j][i] = ExactSolution(parameters.a + i * parameters.h(),
+					parameters.c + j * parameters.k());
+			}
+		}
+		return V;
+	}
+
+	double residualNormOfTheExactSolution(size_t n, size_t m)
+	{
+		SolverParameters parameters = makeParameters(n, m, 1e-12, 1, 1);
+		OperatorConstants constants = operatorConstants(parameters);
+		matrix V = exactSolutionOnGrid(parameters);
+		matrix r;
+		r.assign(m + 1, std::vector<double>(n + 1, 0.0));
+		calcDiscreapancy(r, V, constants.param_x, constants.param_y, constants.A,
+			parameters.a, parameters.b, parameters.c, parameters.d, n, m);
+		return ChebyshevNorma(r);
+	}
+
+	void testTheBoundaryFunctionsAgreeWithTheExactSolution()
+	{
+		const SolverParameters square;
+		const double points[] = { -1.0, -0.6, -0.25, 0.0, 0.4, 0.75, 1.0 };
+
+		bool left = true, right = true, bottom = true, top = true;
+		for (double t : points) {
+			left = left && std::abs(mu1(t) - ExactSolution(square.a, t)) <= 1e-15;
+			right = right && std::abs(mu2(t) - ExactSolution(square.b, t)) <= 1e-15;
+			bottom = bottom && std::abs(mu3(t) - ExactSolution(t, square.c)) <= 1e-15;
+			top = top && std::abs(mu4(t) - ExactSolution(t, square.d)) <= 1e-15;
+		}
+
+		check("mu1 is the exact solution on the left edge", left);
+		check("mu2 is the exact solution on the right edge", right);
+		check("mu3 is the exact solution on the bottom edge", bottom);
+		check("mu4 is the exact solution on the top edge", top);
+	}
+
+	void testTheRightSideIsTheLaplacianOfTheExactSolution()
+	{
+		struct Point { double x, y; };
+		const Point points[] = { { -0.5, 0.25 }, { 0.0, 0.0 }, { 0.3, -0.7 }, { 0.8, 0.6 } };
+		const double step = 1e-4;
+
+		double worst = 0;
+		for (Point point : points) {
+			double laplacian =
+				(ExactSolution(point.x + step, point.y) - 2 * ExactSolution(point.x, point.y)
+					+ ExactSolution(point.x - step, point.y)) / (step * step)
+				+ (ExactSolution(point.x, point.y + step) - 2 * ExactSolution(point.x, point.y)
+					+ ExactSolution(point.x, point.y - step)) / (step * step);
+			double deviation = std::abs(laplacian - RightSide(point.x, point.y));
+			if (deviation > worst) {
+				worst = deviation;
+			}
+		}
+
+		check("the right side is the Laplacian of the exact solution", worst <= 1e-4,
+			describe(0.0, worst));
+	}
+
+	void testTheSmallestEigenvalueApproachesTheContinuousOne()
+	{
+		const double continuous = PI * PI / 2.0;
+
+		SolverParameters coarse = makeParameters(10, 10, 1e-7, 1, 1);
+		SolverParameters fine = makeParameters(1000, 1000, 1e-7, 1, 1);
+		double coarseValue = getLambdaMin(coarse.h(), coarse.k(), coarse.n, coarse.m);
+		double fineValue = getLambdaMin(fine.h(), fine.k(), fine.n, fine.m);
+
+		check("the smallest eigenvalue is positive", coarseValue > 0.0, describe(0.0, coarseValue));
+		check("a fine grid reaches the continuous smallest eigenvalue",
+			std::abs(fineValue - continuous) < 1e-5, describe(continuous, fineValue));
+		check("a coarse grid stays just below the continuous one",
+			coarseValue < continuous && coarseValue > 0.98 * continuous,
+			describe(continuous, coarseValue));
+	}
+
+	void testTheDifferenceOperatorIsSymmetric()
+	{
+		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
+		OperatorConstants constants = operatorConstants(parameters);
+		matrix f = interiorField(parameters.n, parameters.m, 0.3);
+		matrix g = interiorField(parameters.n, parameters.m, 1.7);
+
+		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
+			parameters.n, parameters.m);
+		matrix Ag = calcAh(g, constants.A, constants.param_x, constants.param_y,
+			parameters.n, parameters.m);
+		double left = calcAhh(Af, g, parameters.n, parameters.m);
+		double right = calcAhh(f, Ag, parameters.n, parameters.m);
+
+		check("the difference operator is symmetric",
+			std::abs(left - right) <= 1e-9 * std::abs(left), describe(left, right));
+	}
+
+	void testTheDifferenceOperatorIsPositiveDefinite()
+	{
+		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
+		OperatorConstants constants = operatorConstants(parameters);
+		matrix f = interiorField(parameters.n, parameters.m, 0.3);
+		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
+			parameters.n, parameters.m);
+
+		double quadraticForm = calcAhh(Af, f, parameters.n, parameters.m);
+		double squaredNorm = calcAhh(f, f, parameters.n, parameters.m);
+		double lambdaMin = getLambdaMin(parameters.h(), parameters.k(), parameters.n, parameters.m);
+
+		check("the quadratic form is positive", quadraticForm > 0.0, describe(0.0, quadraticForm));
+		check("the Rayleigh quotient is at least the smallest eigenvalue",
+			quadraticForm / squaredNorm >= lambdaMin,
+			describe(lambdaMin, quadraticForm / squaredNorm));
+
+		matrix zero;
+		zero.assign(parameters.m + 1, std::vector<double>(parameters.n + 1, 0.0));
+		matrix Azero = calcAh(zero, constants.A, constants.param_x, constants.param_y,
+			parameters.n, parameters.m);
+		checkClose("the quadratic form of a zero field is zero",
+			0.0, calcAhh(Azero, zero, parameters.n, parameters.m), 0.0);
+	}
+
+	void testTheResidualOfTheExactSolutionIsSecondOrder()
+	{
+		double coarse = residualNormOfTheExactSolution(20, 20);
+		double middle = residualNormOfTheExactSolution(40, 40);
+		double fine = residualNormOfTheExactSolution(80, 80);
+
+		check("the exact solution leaves a small residual on a 20 by 20 grid",
+			coarse < 0.1, describe(0.1, coarse));
+		check("halving the step quarters the residual once",
+			coarse / middle >= 3.6 && coarse / middle <= 4.4, describe(4.0, coarse / middle));
+		check("halving the step quarters the residual again",
+			middle / fine >= 3.6 && middle / fine <= 4.4, describe(4.0, middle / fine));
+	}
+
+	void testTheSolverErrorIsSecondOrder()
+	{
+		SilentProgress silent;
+		double coarse = SolveSerial(makeParameters(20, 20, 1e-12, 20000, 1), silent).error;
+		double middle = SolveSerial(makeParameters(40, 40, 1e-12, 20000, 1), silent).error;
+		double fine = SolveSerial(makeParameters(80, 80, 1e-12, 20000, 1), silent).error;
+
+		check("halving the step quarters the error once",
+			coarse / middle >= 3.6 && coarse / middle <= 4.4, describe(4.0, coarse / middle));
+		check("halving the step quarters the error again",
+			middle / fine >= 3.6 && middle / fine <= 4.4, describe(4.0, middle / fine));
+	}
+
 	void testBordersComeFromTheBoundaryFunctions()
 	{
 		SolverParameters parameters = makeParameters(8, 8, 1e-7, 1000, 1);
@@ -310,6 +491,13 @@ namespace {
 
 int main()
 {
+	testTheBoundaryFunctionsAgreeWithTheExactSolution();
+	testTheRightSideIsTheLaplacianOfTheExactSolution();
+	testTheSmallestEigenvalueApproachesTheContinuousOne();
+	testTheDifferenceOperatorIsSymmetric();
+	testTheDifferenceOperatorIsPositiveDefinite();
+	testTheResidualOfTheExactSolutionIsSecondOrder();
+	testTheSolverErrorIsSecondOrder();
 	testBordersComeFromTheBoundaryFunctions();
 	testChebyshevNormaTakesTheLargestAbsoluteValue();
 	testErrorIsTheLargestDeviationFromTheExactSolution();
