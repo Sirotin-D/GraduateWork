@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "AlgorithmPanel.h"
 
 namespace GraduateWork {
 
@@ -6,7 +7,7 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
 
-	public ref class AlgorithmRunPanel : public System::Windows::Forms::GroupBox
+	public ref class AlgorithmRunPanel : public AlgorithmPanel
 	{
 	public:
 		AlgorithmRunPanel()
@@ -40,17 +41,6 @@ namespace GraduateWork {
 		event EventHandler^ SummaryClicked;
 		event EventHandler^ PlotClicked;
 
-		property Color AccentColor
-		{
-			Color get() { return accent; }
-			void set(Color value)
-			{
-				accent = value;
-				this->BackColor = value;
-				runButton->BackColor = value;
-			}
-		}
-
 		void EnableResultButtons()
 		{
 			summaryButton->Enabled = true;
@@ -76,6 +66,10 @@ namespace GraduateWork {
 			return button;
 		}
 
+	protected:
+		void ApplyAccent(Color value) override { runButton->BackColor = value; }
+
+	private:
 		void OnRunClicked(Object^ sender, EventArgs^ e) { RunClicked(this, e); }
 		void OnSummaryClicked(Object^ sender, EventArgs^ e) { SummaryClicked(this, e); }
 		void OnPlotClicked(Object^ sender, EventArgs^ e) { PlotClicked(this, e); }
@@ -83,6 +77,5 @@ namespace GraduateWork {
 		Button^ runButton;
 		Button^ summaryButton;
 		Button^ plotButton;
-		Color accent;
 	};
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "AlgorithmPanel.h"
 
 namespace GraduateWork {
 
@@ -6,7 +7,7 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
 
-	public ref class SolutionGridPanel : public System::Windows::Forms::GroupBox
+	public ref class SolutionGridPanel : public AlgorithmPanel
 	{
 	public:
 		SolutionGridPanel()
@@ -41,17 +42,6 @@ namespace GraduateWork {
 			AccentColor = System::Drawing::SystemColors::Control;
 		}
 
-		property Color AccentColor
-		{
-			Color get() { return accent; }
-			void set(Color value)
-			{
-				accent = value;
-				this->BackColor = value;
-				grid->BackgroundColor = value;
-			}
-		}
-
 		void ShowSolution(cli::array<double, 2>^ cells, cli::array<double>^ columnValues,
 			cli::array<double>^ rowValues)
 		{
@@ -80,6 +70,9 @@ namespace GraduateWork {
 			grid->ResumeLayout();
 			grid->Invalidate();
 		}
+
+	protected:
+		void ApplyAccent(Color value) override { grid->BackgroundColor = value; }
 
 	private:
 		literal int ColumnWidth = 62;
@@ -125,6 +118,5 @@ namespace GraduateWork {
 		cli::array<double, 2>^ cells;
 		cli::array<double>^ columnValues;
 		cli::array<double>^ rowValues;
-		Color accent;
 	};
 }

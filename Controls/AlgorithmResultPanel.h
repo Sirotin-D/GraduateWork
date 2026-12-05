@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "AlgorithmPanel.h"
 #include "NumberFormat.h"
 
 namespace GraduateWork {
@@ -7,7 +8,7 @@ namespace GraduateWork {
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
 
-	public ref class AlgorithmResultPanel : public System::Windows::Forms::GroupBox
+	public ref class AlgorithmResultPanel : public AlgorithmPanel
 	{
 	public:
 		AlgorithmResultPanel()
@@ -40,16 +41,6 @@ namespace GraduateWork {
 			this->PerformLayout();
 
 			AccentColor = System::Drawing::SystemColors::Control;
-		}
-
-		property Color AccentColor
-		{
-			Color get() { return accent; }
-			void set(Color value)
-			{
-				accent = value;
-				this->BackColor = value;
-			}
 		}
 
 		void ShowResult(int stepCount, double accuracy, double error, double discMax,
@@ -103,6 +94,5 @@ namespace GraduateWork {
 		Label^ discMaxValue;
 		Label^ slaeAccuracyValue;
 		Label^ runtimeValue;
-		Color accent;
 	};
 }
