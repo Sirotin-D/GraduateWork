@@ -41,7 +41,7 @@
     <ClInclude Include="ui\PlotLauncher.h">
       <Filter>UI</Filter>
     </ClInclude>
-    <ClInclude Include="ui\SolutionFile.h">
+    <ClInclude Include="ui\PlotDataFile.h">
       <Filter>UI</Filter>
     </ClInclude>
   </ItemGroup>

@@ -9,16 +9,9 @@ namespace GraduateWork {
 	using namespace System::IO;
 	using namespace System::Windows::Forms;
 
-	ref class SolutionFile abstract sealed
+	ref class PlotDataFile abstract sealed
 	{
 	public:
-		static String^ Folder()
-		{
-			String^ folder = Path::Combine(Application::StartupPath, GeneratedFolder);
-			Directory::CreateDirectory(folder);
-			return folder;
-		}
-
 		static String^ PathOf(String^ fileName)
 		{
 			return Path::Combine(Folder(), fileName);
@@ -40,5 +33,12 @@ namespace GraduateWork {
 
 	private:
 		literal String^ GeneratedFolder = "generated";
+
+		static String^ Folder()
+		{
+			String^ folder = Path::Combine(Application::StartupPath, GeneratedFolder);
+			Directory::CreateDirectory(folder);
+			return folder;
+		}
 	};
 }

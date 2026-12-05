@@ -88,7 +88,7 @@ namespace GraduateWork {
 		progressForm->SetStatus(L"Построение таблицы");
 		ShowSolution(view->GridPanel, result.V, parameters);
 
-		SolutionFile::Write(result.V, view->FileName, parameters);
+		PlotDataFile::Write(result.V, view->FileName, parameters);
 
 		progressForm->Hide();
 	}
@@ -117,7 +117,7 @@ namespace GraduateWork {
 	}
 
 	System::Void MainForm::serialPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(SolutionFile::PathOf(serialView->FileName), serialView->PlotTitle);
+		PlotLauncher::Run(PlotDataFile::PathOf(serialView->FileName), serialView->PlotTitle);
 	}
 
 	System::Void MainForm::parallelRunRequested(System::Object^ sender, System::EventArgs^ e) {
@@ -129,7 +129,7 @@ namespace GraduateWork {
 	}
 
 	System::Void MainForm::parallelPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(SolutionFile::PathOf(parallelView->FileName), parallelView->PlotTitle);
+		PlotLauncher::Run(PlotDataFile::PathOf(parallelView->FileName), parallelView->PlotTitle);
 	}
 }
 

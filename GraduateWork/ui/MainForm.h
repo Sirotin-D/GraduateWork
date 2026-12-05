@@ -4,7 +4,7 @@
 #include "FormProgressSink.h"
 #include "NumberFormat.h"
 #include "AlgorithmView.h"
-#include "SolutionFile.h"
+#include "PlotDataFile.h"
 namespace GraduateWork {
 
 	using namespace System;
