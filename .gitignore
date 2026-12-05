@@ -7,5 +7,8 @@ Debug/
 Release/
 x64/
 
+# CMake build tree
+build/
+
 # Python bytecode cache
 __pycache__/
