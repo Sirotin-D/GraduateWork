@@ -41,6 +41,9 @@
     <ClInclude Include="ui\PlotLauncher.h">
       <Filter>UI</Filter>
     </ClInclude>
+    <ClInclude Include="ui\SolutionFile.h">
+      <Filter>UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="scripts\show_plot.py">

@@ -4,8 +4,7 @@
 #include "FormProgressSink.h"
 #include "NumberFormat.h"
 #include "AlgorithmView.h"
-#include <string>
-#include <msclr/marshal_cppstd.h>
+#include "SolutionFile.h"
 namespace GraduateWork {
 
 	using namespace System;
@@ -353,12 +352,6 @@ namespace GraduateWork {
 		}
 #pragma endregion
 
-	private: static std::string GeneratedFilePath(const std::string& fileName)
-	{
-		return msclr::interop::marshal_as<std::string>(PlotLauncher::GeneratedDirectory())
-			+ "\\" + fileName;
-	}
-
 	private: SolverParameters ReadSolverParameters() {
 		SolverParameters parameters;
 		parameters.n = Convert::ToInt32(numericUpDown1->Text);
@@ -367,19 +360,6 @@ namespace GraduateWork {
 		parameters.eps = Convert::ToDouble(numericUpDown4->Text);
 		parameters.threads = Convert::ToInt32(numericUpDown5->Text);
 		return parameters;
-	}
-
-	private: static void WriteSolutionFile(const matrix& V, const std::string& fileName,
-		const SolverParameters& parameters) {
-		const double h = parameters.h();
-		const double k = parameters.k();
-		ofstream file(GeneratedFilePath(fileName));
-		for (int j = 0; j < parameters.m + 1; j++) {
-			for (int i = 0; i < parameters.n + 1; i++) {
-				file << parameters.a + i * h << "\t" << parameters.c + j * k
-					<< "\t" << V[j][i] << "\n";
-			}
-		}
 	}
 
 	private: static void ShowSolution(SolutionGridPanel^ panel, const matrix& V,
@@ -460,8 +440,7 @@ namespace GraduateWork {
 		progressForm->SetStatus(L"Построение таблицы");
 		ShowSolution(view->GridPanel, result.V, parameters);
 
-		String^ fileName = view->FileName;
-		WriteSolutionFile(result.V, msclr::interop::marshal_as<std::string>(fileName), parameters);
+		SolutionFile::Write(result.V, view->FileName, parameters);
 
 		progressForm->Hide();
 
@@ -475,7 +454,7 @@ namespace GraduateWork {
 		DisplayResultOnMessageBox(serialView);
 	}
 	private: System::Void serialPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(serialView->FileName, serialView->PlotTitle);
+		PlotLauncher::Run(SolutionFile::PathOf(serialView->FileName), serialView->PlotTitle);
 	}
 	private: System::Void parallelRunRequested(System::Object^ sender, System::EventArgs^ e) {
 		RunAlgorithm(parallelView);
@@ -484,7 +463,7 @@ namespace GraduateWork {
 		DisplayResultOnMessageBox(parallelView);
 	}
 	private: System::Void parallelPlotRequested(System::Object^ sender, System::EventArgs^ e) {
-		PlotLauncher::Run(parallelView->FileName, parallelView->PlotTitle);
+		PlotLauncher::Run(SolutionFile::PathOf(parallelView->FileName), parallelView->PlotTitle);
 	}
 	};
 

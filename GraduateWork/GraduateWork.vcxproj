@@ -89,6 +89,7 @@
     <ClInclude Include="core\ParallelAlgorithm.h" />
     <ClInclude Include="ui\PlotLauncher.h" />
     <ClInclude Include="core\SerialAlgorithm.h" />
+    <ClInclude Include="ui\SolutionFile.h" />
     <ClInclude Include="core\Solver.h" />
   </ItemGroup>
   <ItemGroup>

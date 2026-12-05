@@ -11,14 +11,7 @@ namespace GraduateWork {
 	public ref class PlotLauncher abstract sealed
 	{
 	public:
-		static String^ GeneratedDirectory()
-		{
-			String^ folder = Path::Combine(Application::StartupPath, GeneratedFolder);
-			Directory::CreateDirectory(folder);
-			return folder;
-		}
-
-		static void Run(String^ dataFileName, String^ title)
+		static void Run(String^ dataPath, String^ title)
 		{
 			String^ scriptPath = Path::Combine(Application::StartupPath, ScriptsFolder, ScriptName);
 			if (!File::Exists(scriptPath))
@@ -30,7 +23,6 @@ namespace GraduateWork {
 				return;
 			}
 
-			String^ dataPath = Path::Combine(GeneratedDirectory(), dataFileName);
 			if (!File::Exists(dataPath))
 			{
 				ShowError(String::Format(
@@ -61,7 +53,6 @@ namespace GraduateWork {
 
 	private:
 		literal String^ ScriptsFolder = "scripts";
-		literal String^ GeneratedFolder = "generated";
 		literal String^ ScriptName = "show_plot.py";
 		literal String^ PythonLauncher = "py";
 		literal String^ PythonExecutable = "python";
