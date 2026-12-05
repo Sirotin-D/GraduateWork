@@ -13,7 +13,7 @@ namespace GraduateWork {
 	public:
 		static void Run(String^ dataPath, String^ title)
 		{
-			String^ scriptPath = Path::Combine(Application::StartupPath, ScriptsFolder, ScriptName);
+			String^ scriptPath = Path::Combine(Application::StartupPath, ScriptFolder, ScriptName);
 			if (!File::Exists(scriptPath))
 			{
 				ShowError(String::Format(
@@ -52,7 +52,7 @@ namespace GraduateWork {
 		}
 
 	private:
-		literal String^ ScriptsFolder = "scripts";
+		literal String^ ScriptFolder = "plot";
 		literal String^ ScriptName = "show_plot.py";
 		literal String^ PythonLauncher = "py";
 		literal String^ PythonExecutable = "python";

@@ -7,7 +7,7 @@
     <Filter Include="UI">
       <UniqueIdentifier>{1D147B4C-81AE-45CC-A144-DFE3FE1174D5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Scripts">
+    <Filter Include="Plot">
       <UniqueIdentifier>{3FB73053-A530-4887-97BF-0D8756557F4C}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -38,16 +38,16 @@
     <ClInclude Include="ui\AlgorithmView.h">
       <Filter>UI</Filter>
     </ClInclude>
-    <ClInclude Include="ui\PlotLauncher.h">
-      <Filter>UI</Filter>
+    <ClInclude Include="plot\PlotLauncher.h">
+      <Filter>Plot</Filter>
     </ClInclude>
-    <ClInclude Include="ui\PlotDataFile.h">
-      <Filter>UI</Filter>
+    <ClInclude Include="plot\PlotDataFile.h">
+      <Filter>Plot</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="scripts\show_plot.py">
-      <Filter>Scripts</Filter>
+    <None Include="plot\show_plot.py">
+      <Filter>Plot</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
