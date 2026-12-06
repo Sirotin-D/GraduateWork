@@ -57,7 +57,7 @@ namespace {
 		void Report(int step) override { steps.push_back(step); }
 	};
 
-	SolverParameters makeParameters(size_t n, size_t m, double eps, int maxSteps, size_t threads)
+	SolverParameters makeParameters(size_t n, size_t m, double eps, int maxSteps, int threads)
 	{
 		SolverParameters parameters;
 		parameters.n = n;
@@ -449,10 +449,10 @@ namespace {
 
 	void testBothAlgorithmsAgree()
 	{
-		const size_t threadCounts[] = { 1, 2, 4 };
+		const int threadCounts[] = { 1, 2, 4 };
 		SilentProgress silent;
 
-		for (size_t threads : threadCounts) {
+		for (int threads : threadCounts) {
 			SolverParameters parameters = makeParameters(25, 15, 1e-7, 20000, threads);
 			SolverResult serial = SerialAlgorithm(parameters).Solve(silent);
 			SolverResult parallel = ParallelAlgorithm(parameters).Solve(silent);

@@ -17,5 +17,5 @@ public:
 	double UpdateSolution(matrix& V, const matrix& H, double alpha) override;
 
 protected:
-	size_t threads;
+	int threads;
 };

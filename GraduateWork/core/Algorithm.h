@@ -17,7 +17,7 @@ struct SolverParameters {
 	int a = -1, b = 1, c = -1, d = 1;
 	int maxSteps = 0;
 	double eps = 0;
-	size_t threads = 1;
+	int threads = 1;
 
 	double h() const { return (b - a) / (double)n; }
 	double k() const { return (d - c) / (double)m; }
