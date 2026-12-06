@@ -19,8 +19,8 @@ double ParallelAlgorithm::ChebyshevNorm(const matrix& values) {
 #pragma omp for schedule(static) nowait
 		for (int j = 0; j < rows; j++) {
 			for (int i = 0; i < cols; i++) {
-				if (abs(values[j][i]) > local) {
-					local = abs(values[j][i]);
+				if (std::abs(values[j][i]) > local) {
+					local = std::abs(values[j][i]);
 				}
 			}
 		}
@@ -71,7 +71,7 @@ double ParallelAlgorithm::UpdateSolution(matrix& V, const matrix& H, double alph
 			for (int i = 1; i < n; i++) {
 				double v_old = V[j][i];
 				V[j][i] = v_old + alpha * H[j][i]; // v^(s+1) = v^(s) + alpha * h^(s)
-				double eps_curr = abs(V[j][i] - v_old);
+				double eps_curr = std::abs(V[j][i] - v_old);
 				if (eps_curr > local) {
 					local = eps_curr;
 				}

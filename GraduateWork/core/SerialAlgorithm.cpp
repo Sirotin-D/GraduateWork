@@ -12,8 +12,8 @@ double SerialAlgorithm::ChebyshevNorm(const matrix& values) {
 	double max = 0;
 	for (int j = 0; j < values.size(); j++) {
 		for (int i = 0; i < values[0].size(); i++) {
-			if (abs(values[j][i]) > max) {
-				max = abs(values[j][i]);
+			if (std::abs(values[j][i]) > max) {
+				max = std::abs(values[j][i]);
 			}
 		}
 	}
@@ -52,7 +52,7 @@ double SerialAlgorithm::UpdateSolution(matrix& V, const matrix& H, double alpha)
 		for (int i = 1; i < n; i++) {
 			double v_old = V[j][i];
 			V[j][i] = v_old + alpha * H[j][i]; // v^(s+1) = v^(s) + alpha * h^(s)
-			double eps_curr = abs(V[j][i] - v_old);
+			double eps_curr = std::abs(V[j][i] - v_old);
 			if (eps_curr > accuracy) {
 				accuracy = eps_curr;
 			}

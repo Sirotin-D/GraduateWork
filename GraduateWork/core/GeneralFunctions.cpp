@@ -25,7 +25,7 @@ double calcError(const matrix& V, double h, double k, int a, int c) {
 
 	for (int i = 0; i < V.size(); i++) {
 		for (int j = 0; j < V[0].size(); j++) {
-			error = abs(V[i][j] - ExactSolution(a + j * h, c + i * k));
+			error = std::abs(V[i][j] - ExactSolution(a + j * h, c + i * k));
 			if (error > max_error) {
 				max_error = error;
 			}
@@ -37,5 +37,5 @@ double calcError(const matrix& V, double h, double k, int a, int c) {
 
 double getSLAEAccuracySolution(double Disc_max, double h, double k, size_t n, size_t m) {
 	double lambdamin = getLambdaMin(h, k, n, m);
-	return Disc_max * sqrt((n - 1) * (m - 1)) / lambdamin;
+	return Disc_max * std::sqrt((n - 1) * (m - 1)) / lambdamin;
 }

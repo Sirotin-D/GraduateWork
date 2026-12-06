@@ -5,43 +5,41 @@
 constexpr double PI = 3.141592653589793238462643383279502884197169399375105820974944;
 constexpr auto BETHA = 1e-13;
 
-using namespace std;
-
-using matrix = vector<vector<double>>;
+using matrix = std::vector<std::vector<double>>;
 
 inline double ExactSolution(double _x, double _y) {
-	return exp(1 - pow(_x, 2) - pow(_y, 2));
+	return std::exp(1 - std::pow(_x, 2) - std::pow(_y, 2));
 }
 
 inline double getLambdaMin(double h, double k, size_t n, size_t m) {
-	return 4.0 / h / h * sin(PI / 2.0 / n) * sin(PI / 2.0 / n) + 4.0 / k / k * sin(PI / 2.0 / m) * sin(PI / 2.0 / m);
+	return 4.0 / h / h * std::sin(PI / 2.0 / n) * std::sin(PI / 2.0 / n) + 4.0 / k / k * std::sin(PI / 2.0 / m) * std::sin(PI / 2.0 / m);
 }
 
 inline double mu1(double y)
 {
-	return exp(-pow(y, 2));
+	return std::exp(-std::pow(y, 2));
 }
 
 inline double mu2(double y)
 {
-	return exp(-pow(y, 2));
+	return std::exp(-std::pow(y, 2));
 
 }
 
 inline double mu3(double x)
 {
-	return exp(-pow(x, 2));
+	return std::exp(-std::pow(x, 2));
 }
 
 inline double mu4(double x)
 {
-	return exp(-pow(x, 2));
+	return std::exp(-std::pow(x, 2));
 }
 
 // Right side with sign "-"
 inline double RightSide(double _x, double _y)
 {
-	return -4 * (1 - pow(_x, 2) - pow(_y, 2)) * exp(1 - pow(_x, 2) - pow(_y, 2));
+	return -4 * (1 - std::pow(_x, 2) - std::pow(_y, 2)) * std::exp(1 - std::pow(_x, 2) - std::pow(_y, 2));
 }
 
 void SetBorders(matrix& V, double h, double k, int a, int c, size_t n, size_t m);
