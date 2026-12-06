@@ -70,8 +70,7 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 		}
 		double betta = 0;
 		if (step_count != 0) {
-			calcAh(Ah, H, A, param_x, param_y, n, m); // A h^(s-1)
-			betta = scalarProduct(Ah, r, n, m) / Ahh; // (Ah, r)
+			betta = scalarProduct(Ah, r, n, m) / Ahh; // (Ah, r), Ah still holds A h^(s-1)
 		}
 		calcH(H, r, betta, n, m); // h^(s) = betta * h^(s-1) - r^(s)
 		calcAh(Ah, H, A, param_x, param_y, n, m); // A h^(s)
@@ -146,8 +145,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 		}
 		double betta = 0;
 		if (step_count != 0) {
-			parallelCalcAh(Ah, H, A, param_x, param_y, n, m, num_threads); // A h^(s-1)
-			betta = parallelScalarProduct(Ah, r, n, m, num_threads) / Ahh; // (Ah, r)
+			betta = parallelScalarProduct(Ah, r, n, m, num_threads) / Ahh; // (Ah, r), Ah still holds A h^(s-1)
 		}
 		parallelCalcH(H, r, betta, n, m, num_threads); // h^(s) = betta * h^(s-1) - r^(s)
 		parallelCalcAh(Ah, H, A, param_x, param_y, n, m, num_threads); // A h^(s)
