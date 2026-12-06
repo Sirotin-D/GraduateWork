@@ -1,5 +1,6 @@
 #pragma once
 #include "Solver.h"
+#include <fstream>
 #include <string>
 #include <msclr/marshal_cppstd.h>
 

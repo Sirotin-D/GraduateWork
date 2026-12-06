@@ -1,11 +1,7 @@
 #pragma once
 
-#include <fstream>
 #include <vector>
-#include <iomanip>
-#include <omp.h>
 #include <cmath>
-#include <limits>
 constexpr double PI = 3.141592653589793238462643383279502884197169399375105820974944;
 constexpr auto BETHA = 1e-13;
 

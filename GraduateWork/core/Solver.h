@@ -1,15 +1,10 @@
 #pragma once
 
-#include <fstream>
 #include <vector>
-#include <iomanip>
 #include <cmath>
-#include <limits>
 #include <omp.h>
 #include <chrono>
 #include <utility>
-
-#pragma managed(push, off)
 
 #include "SerialAlgorithm.h"
 #include "ParallelAlgorithm.h"
@@ -180,5 +175,3 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	result.exactSolution = ExactSol;
 	return result;
 }
-
-#pragma managed(pop)
