@@ -77,11 +77,24 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\Algorithm.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+    <ClCompile Include="core\GeneralFunctions.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+    <ClCompile Include="core\SerialAlgorithm.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+    <ClCompile Include="core\ParallelAlgorithm.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
     <ClCompile Include="ui\MainForm.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ui\AlgorithmView.h" />
     <ClInclude Include="ui\FormProgressSink.h" />
+    <ClInclude Include="core\Algorithm.h" />
     <ClInclude Include="core\GeneralFunctions.h" />
     <ClInclude Include="ui\MainForm.h">
       <FileType>CppForm</FileType>
@@ -90,7 +103,6 @@
     <ClInclude Include="plot\PlotLauncher.h" />
     <ClInclude Include="core\SerialAlgorithm.h" />
     <ClInclude Include="plot\PlotDataFile.h" />
-    <ClInclude Include="core\Solver.h" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="ui\MainForm.resx">

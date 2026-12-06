@@ -1,4 +1,5 @@
-#include "Solver.h"
+#include "SerialAlgorithm.h"
+#include "ParallelAlgorithm.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -56,7 +57,7 @@ namespace {
 		void Report(int step) override { steps.push_back(step); }
 	};
 
-	SolverParameters makeParameters(size_t n, size_t m, double eps, int maxSteps, size_t threads)
+	SolverParameters makeParameters(size_t n, size_t m, double eps, int maxSteps, int threads)
 	{
 		SolverParameters parameters;
 		parameters.n = n;
@@ -81,21 +82,6 @@ namespace {
 		return worst;
 	}
 
-	struct OperatorConstants {
-		double param_x;
-		double param_y;
-		double A;
-	};
-
-	OperatorConstants operatorConstants(const SolverParameters& parameters)
-	{
-		OperatorConstants constants;
-		constants.param_x = -parameters.h() * parameters.h();
-		constants.param_y = -parameters.k() * parameters.k();
-		constants.A = -2 * (1 / constants.param_x + 1 / constants.param_y);
-		return constants;
-	}
-
 	matrix interiorField(size_t n, size_t m, double seed)
 	{
 		matrix values;
@@ -105,6 +91,13 @@ namespace {
 				values[j][i] = std::sin(seed + 0.37 * double(j) + 0.11 * double(i));
 			}
 		}
+		return values;
+	}
+
+	matrix emptyField(size_t n, size_t m)
+	{
+		matrix values;
+		values.assign(m + 1, std::vector<double>(n + 1, 0.0));
 		return values;
 	}
 
@@ -124,13 +117,11 @@ namespace {
 	double residualNormOfTheExactSolution(size_t n, size_t m)
 	{
 		SolverParameters parameters = makeParameters(n, m, 1e-12, 1, 1);
-		OperatorConstants constants = operatorConstants(parameters);
+		SerialAlgorithm algorithm(parameters);
 		matrix V = exactSolutionOnGrid(parameters);
-		matrix r;
-		r.assign(m + 1, std::vector<double>(n + 1, 0.0));
-		calcDiscreapancy(r, V, constants.param_x, constants.param_y, constants.A,
-			parameters.a, parameters.b, parameters.c, parameters.d, n, m);
-		return ChebyshevNorma(r);
+		matrix r = emptyField(n, m);
+		algorithm.CalcDiscrepancy(r, V);
+		return algorithm.ChebyshevNorm(r);
 	}
 
 	void testTheBoundaryFunctionsAgreeWithTheExactSolution()
@@ -195,16 +186,16 @@ namespace {
 	void testTheDifferenceOperatorIsSymmetric()
 	{
 		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
-		OperatorConstants constants = operatorConstants(parameters);
+		SerialAlgorithm algorithm(parameters);
 		matrix f = interiorField(parameters.n, parameters.m, 0.3);
 		matrix g = interiorField(parameters.n, parameters.m, 1.7);
 
-		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
-			parameters.n, parameters.m);
-		matrix Ag = calcAh(g, constants.A, constants.param_x, constants.param_y,
-			parameters.n, parameters.m);
-		double left = calcAhh(Af, g, parameters.n, parameters.m);
-		double right = calcAhh(f, Ag, parameters.n, parameters.m);
+		matrix Af = emptyField(parameters.n, parameters.m);
+		algorithm.CalcAh(Af, f);
+		matrix Ag = emptyField(parameters.n, parameters.m);
+		algorithm.CalcAh(Ag, g);
+		double left = algorithm.ScalarProduct(Af, g);
+		double right = algorithm.ScalarProduct(f, Ag);
 
 		check("the difference operator is symmetric",
 			std::abs(left - right) <= 1e-9 * std::abs(left), describe(left, right));
@@ -213,13 +204,13 @@ namespace {
 	void testTheDifferenceOperatorIsPositiveDefinite()
 	{
 		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
-		OperatorConstants constants = operatorConstants(parameters);
+		SerialAlgorithm algorithm(parameters);
 		matrix f = interiorField(parameters.n, parameters.m, 0.3);
-		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
-			parameters.n, parameters.m);
+		matrix Af = emptyField(parameters.n, parameters.m);
+		algorithm.CalcAh(Af, f);
 
-		double quadraticForm = calcAhh(Af, f, parameters.n, parameters.m);
-		double squaredNorm = calcAhh(f, f, parameters.n, parameters.m);
+		double quadraticForm = algorithm.ScalarProduct(Af, f);
+		double squaredNorm = algorithm.ScalarProduct(f, f);
 		double lambdaMin = getLambdaMin(parameters.h(), parameters.k(), parameters.n, parameters.m);
 
 		check("the quadratic form is positive", quadraticForm > 0.0, describe(0.0, quadraticForm));
@@ -227,12 +218,11 @@ namespace {
 			quadraticForm / squaredNorm >= lambdaMin,
 			describe(lambdaMin, quadraticForm / squaredNorm));
 
-		matrix zero;
-		zero.assign(parameters.m + 1, std::vector<double>(parameters.n + 1, 0.0));
-		matrix Azero = calcAh(zero, constants.A, constants.param_x, constants.param_y,
-			parameters.n, parameters.m);
+		matrix zero = emptyField(parameters.n, parameters.m);
+		matrix Azero = emptyField(parameters.n, parameters.m);
+		algorithm.CalcAh(Azero, zero);
 		checkClose("the quadratic form of a zero field is zero",
-			0.0, calcAhh(Azero, zero, parameters.n, parameters.m), 0.0);
+			0.0, algorithm.ScalarProduct(Azero, zero), 0.0);
 	}
 
 	void testTheResidualOfTheExactSolutionIsSecondOrder()
@@ -252,9 +242,9 @@ namespace {
 	void testTheSolverErrorIsSecondOrder()
 	{
 		SilentProgress silent;
-		double coarse = SolveSerial(makeParameters(20, 20, 1e-12, 20000, 1), silent).error;
-		double middle = SolveSerial(makeParameters(40, 40, 1e-12, 20000, 1), silent).error;
-		double fine = SolveSerial(makeParameters(80, 80, 1e-12, 20000, 1), silent).error;
+		double coarse = SerialAlgorithm(makeParameters(20, 20, 1e-12, 20000, 1)).Solve(silent).error;
+		double middle = SerialAlgorithm(makeParameters(40, 40, 1e-12, 20000, 1)).Solve(silent).error;
+		double fine = SerialAlgorithm(makeParameters(80, 80, 1e-12, 20000, 1)).Solve(silent).error;
 
 		check("halving the step quarters the error once",
 			coarse / middle >= 3.6 && coarse / middle <= 4.4, describe(4.0, coarse / middle));
@@ -280,15 +270,17 @@ namespace {
 		checkClose("interior nodes start at zero", 0.0, V[3][3], 0.0);
 	}
 
-	void testChebyshevNormaTakesTheLargestAbsoluteValue()
+	void testChebyshevNormTakesTheLargestAbsoluteValue()
 	{
+		SerialAlgorithm algorithm(makeParameters(2, 1, 1e-7, 1, 1));
+
 		matrix values = { { 1.0, -4.5, 2.0 }, { 0.0, 3.0, -2.5 } };
 		checkClose("the Chebyshev norm is the largest absolute value",
-			4.5, ChebyshevNorma(values), 0.0);
+			4.5, algorithm.ChebyshevNorm(values), 0.0);
 
 		matrix zero = { { 0.0, 0.0 }, { 0.0, 0.0 } };
 		checkClose("the Chebyshev norm of a zero matrix is zero",
-			0.0, ChebyshevNorma(zero), 0.0);
+			0.0, algorithm.ChebyshevNorm(zero), 0.0);
 	}
 
 	void testErrorIsTheLargestDeviationFromTheExactSolution()
@@ -331,7 +323,7 @@ namespace {
 	{
 		SolverParameters parameters = makeParameters(20, 20, 1e-7, 20000, 1);
 		SilentProgress silent;
-		SolverResult result = SolveSerial(parameters, silent);
+		SolverResult result = SerialAlgorithm(parameters).Solve(silent);
 
 		check("the solver stops before the step limit",
 			result.stepCount < parameters.maxSteps, describe(parameters.maxSteps, result.stepCount));
@@ -346,15 +338,15 @@ namespace {
 	{
 		SilentProgress silent;
 
-		SolverResult square = SolveSerial(makeParameters(20, 20, 1e-7, 20000, 1), silent);
+		SolverResult square = SerialAlgorithm(makeParameters(20, 20, 1e-7, 20000, 1)).Solve(silent);
 		check("a 20 by 20 grid still takes between 25 and 45 steps",
 			square.stepCount >= 25 && square.stepCount <= 45, describe(34, square.stepCount));
 
-		SolverResult oblong = SolveSerial(makeParameters(25, 15, 1e-7, 20000, 1), silent);
+		SolverResult oblong = SerialAlgorithm(makeParameters(25, 15, 1e-7, 20000, 1)).Solve(silent);
 		check("a 25 by 15 grid still takes between 30 and 55 steps",
 			oblong.stepCount >= 30 && oblong.stepCount <= 55, describe(42, oblong.stepCount));
 
-		SolverResult large = SolveSerial(makeParameters(40, 40, 1e-7, 20000, 1), silent);
+		SolverResult large = SerialAlgorithm(makeParameters(40, 40, 1e-7, 20000, 1)).Solve(silent);
 		check("a 40 by 40 grid still takes between 50 and 85 steps",
 			large.stepCount >= 50 && large.stepCount <= 85, describe(67, large.stepCount));
 	}
@@ -363,7 +355,7 @@ namespace {
 	{
 		SolverParameters parameters = makeParameters(20, 20, 1e-7, 20000, 1);
 		SilentProgress silent;
-		SolverResult result = SolveSerial(parameters, silent);
+		SolverResult result = SerialAlgorithm(parameters).Solve(silent);
 
 		checkClose("the solver leaves the left edge untouched",
 			mu1(parameters.c + 7 * parameters.k()), result.V[7][0], 0.0);
@@ -379,7 +371,7 @@ namespace {
 	{
 		SolverParameters parameters = makeParameters(20, 20, 1e-7, 20000, 1);
 		SilentProgress silent;
-		SolverResult result = SolveSerial(parameters, silent);
+		SolverResult result = SerialAlgorithm(parameters).Solve(silent);
 
 		double h = parameters.h();
 		double k = parameters.k();
@@ -400,8 +392,8 @@ namespace {
 	void testAFinerGridGivesASmallerError()
 	{
 		SilentProgress silent;
-		double coarse = SolveSerial(makeParameters(20, 20, 1e-9, 20000, 1), silent).error;
-		double fine = SolveSerial(makeParameters(40, 40, 1e-9, 20000, 1), silent).error;
+		double coarse = SerialAlgorithm(makeParameters(20, 20, 1e-9, 20000, 1)).Solve(silent).error;
+		double fine = SerialAlgorithm(makeParameters(40, 40, 1e-9, 20000, 1)).Solve(silent).error;
 
 		check("a finer grid gives a smaller error", fine < coarse, describe(coarse, fine));
 	}
@@ -411,11 +403,11 @@ namespace {
 		SolverParameters parameters = makeParameters(20, 20, 1e-12, 5, 1);
 		SilentProgress silent;
 
-		SolverResult serial = SolveSerial(parameters, silent);
+		SolverResult serial = SerialAlgorithm(parameters).Solve(silent);
 		check("the step limit stops the serial solver",
 			serial.stepCount == parameters.maxSteps, describe(parameters.maxSteps, serial.stepCount));
 
-		SolverResult parallel = SolveParallel(parameters, silent);
+		SolverResult parallel = ParallelAlgorithm(parameters).Solve(silent);
 		check("the step limit stops the parallel solver",
 			parallel.stepCount == parameters.maxSteps, describe(parameters.maxSteps, parallel.stepCount));
 	}
@@ -425,14 +417,14 @@ namespace {
 		SolverParameters parameters = makeParameters(12, 12, 0.0, 20000, 1);
 		SilentProgress silent;
 
-		SolverResult serial = SolveSerial(parameters, silent);
+		SolverResult serial = SerialAlgorithm(parameters).Solve(silent);
 		check("a 12 by 12 grid is solved exactly", serial.exactSolution);
 		check("the solver stops long before the step limit",
 			serial.stepCount < 40, describe(40, serial.stepCount));
 		check("the exact solution beats the residual threshold",
 			serial.discMax < BETHA, describe(BETHA, serial.discMax));
 
-		SolverResult parallel = SolveParallel(parameters, silent);
+		SolverResult parallel = ParallelAlgorithm(parameters).Solve(silent);
 		check("the parallel solver also stops on the exact solution", parallel.exactSolution);
 	}
 
@@ -440,7 +432,7 @@ namespace {
 	{
 		SolverParameters parameters = makeParameters(20, 20, 1e-7, 20000, 1);
 		RecordingProgress progress;
-		SolverResult result = SolveSerial(parameters, progress);
+		SolverResult result = SerialAlgorithm(parameters).Solve(progress);
 
 		check("progress is reported once per step",
 			int(progress.steps.size()) == result.stepCount,
@@ -457,13 +449,13 @@ namespace {
 
 	void testBothAlgorithmsAgree()
 	{
-		const size_t threadCounts[] = { 1, 2, 4 };
+		const int threadCounts[] = { 1, 2, 4 };
 		SilentProgress silent;
 
-		for (size_t threads : threadCounts) {
+		for (int threads : threadCounts) {
 			SolverParameters parameters = makeParameters(25, 15, 1e-7, 20000, threads);
-			SolverResult serial = SolveSerial(parameters, silent);
-			SolverResult parallel = SolveParallel(parameters, silent);
+			SolverResult serial = SerialAlgorithm(parameters).Solve(silent);
+			SolverResult parallel = ParallelAlgorithm(parameters).Solve(silent);
 
 			std::string suffix = " on " + std::to_string(threads) + " threads";
 
@@ -499,7 +491,7 @@ int main()
 	testTheResidualOfTheExactSolutionIsSecondOrder();
 	testTheSolverErrorIsSecondOrder();
 	testBordersComeFromTheBoundaryFunctions();
-	testChebyshevNormaTakesTheLargestAbsoluteValue();
+	testChebyshevNormTakesTheLargestAbsoluteValue();
 	testErrorIsTheLargestDeviationFromTheExactSolution();
 	testSlaeAccuracyScalesTheResidualNorm();
 	testTheSolverReachesTheRequestedAccuracy();

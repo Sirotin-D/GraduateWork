@@ -52,7 +52,6 @@
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)..\GraduateWork\core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <DisableSpecificWarnings>4949;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <OpenMPSupport>true</OpenMPSupport>
       <ConformanceMode>true</ConformanceMode>
     </ClCompile>
@@ -77,6 +76,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\GraduateWork\core\Algorithm.cpp" />
+    <ClCompile Include="..\GraduateWork\core\GeneralFunctions.cpp" />
+    <ClCompile Include="..\GraduateWork\core\SerialAlgorithm.cpp" />
+    <ClCompile Include="..\GraduateWork\core\ParallelAlgorithm.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -1,5 +1,6 @@
 #pragma once
-#include "Solver.h"
+#include "Algorithm.h"
+#include <fstream>
 #include <string>
 #include <msclr/marshal_cppstd.h>
 
@@ -22,7 +23,7 @@ namespace GraduateWork {
 			String^ path = PathOf(fileName);
 			const double h = parameters.h();
 			const double k = parameters.k();
-			ofstream file(msclr::interop::marshal_as<std::string>(path));
+			std::ofstream file(msclr::interop::marshal_as<std::string>(path));
 			for (int j = 0; j < parameters.m + 1; j++) {
 				for (int i = 0; i < parameters.n + 1; i++) {
 					file << parameters.a + i * h << "\t" << parameters.c + j * k

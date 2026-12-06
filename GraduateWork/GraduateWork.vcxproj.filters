@@ -12,11 +12,26 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\Algorithm.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\GeneralFunctions.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\SerialAlgorithm.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="core\ParallelAlgorithm.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="ui\MainForm.cpp">
       <Filter>UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="core\Algorithm.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\GeneralFunctions.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -24,9 +39,6 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="core\ParallelAlgorithm.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="core\Solver.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="ui\FormProgressSink.h">

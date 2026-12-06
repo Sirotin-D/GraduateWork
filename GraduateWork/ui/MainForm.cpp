@@ -60,8 +60,15 @@ namespace GraduateWork {
 		progressForm->Start(parameters.maxSteps);
 		FormProgressSink progress(progressForm);
 
-		SolverResult result = view->IsParallel ? SolveParallel(parameters, progress)
-			: SolveSerial(parameters, progress);
+		SolverResult result;
+		if (view->IsParallel) {
+			ParallelAlgorithm algorithm(parameters);
+			result = algorithm.Solve(progress);
+		}
+		else {
+			SerialAlgorithm algorithm(parameters);
+			result = algorithm.Solve(progress);
+		}
 
 		progressForm->Finish();
 
