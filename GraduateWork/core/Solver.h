@@ -45,10 +45,11 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 	const double param_y = -k * k;
 	const double A = -2 * (1 / param_x + 1 / param_y);
 
-	matrix V, r, H;
+	matrix V, r, H, Ah;
 	V.assign(m + 1, vector<double>(n + 1));
 	r.assign(m + 1, vector<double>(n + 1));
 	H.assign(m + 1, vector<double>(n + 1));
+	Ah.assign(m + 1, vector<double>(n + 1));
 
 	SetBorders(V, h, k, a, c, n, m);
 
@@ -61,20 +62,19 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 	auto start = chrono::steady_clock::now();
 	do
 	{
-		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m); // r^(s) = A v^(s) + RightSide
+		calcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m); // r^(s) = A v^(s) + RightSide
 		Disc_max = ChebyshevNorma(r); // max |r^(s)|
 		if (Disc_max < BETHA) {
 			ExactSol = true;
 			break;
 		}
-		matrix Ah;
 		double betta = 0;
 		if (step_count != 0) {
-			Ah = calcAh(H, A, param_x, param_y, n, m); // A h^(s-1)
+			calcAh(Ah, H, A, param_x, param_y, n, m); // A h^(s-1)
 			betta = scalarProduct(Ah, r, n, m) / Ahh; // (Ah, r)
 		}
-		H = calcH(H, r, betta, n, m); // h^(s) = betta * h^(s-1) - r^(s)
-		Ah = calcAh(H, A, param_x, param_y, n, m); // A h^(s)
+		calcH(H, r, betta, n, m); // h^(s) = betta * h^(s-1) - r^(s)
+		calcAh(Ah, H, A, param_x, param_y, n, m); // A h^(s)
 		Ahh = scalarProduct(Ah, H, n, m); // (Ah, h)
 		double alpha = -scalarProduct(r, H, n, m) / Ahh; // (r, h)
 		accuracy = 0;
@@ -95,7 +95,7 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 	auto end = chrono::steady_clock::now();
 
 	if (!ExactSol) {
-		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m); // r^(s) = A v^(s) + RightSide
+		calcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m); // r^(s) = A v^(s) + RightSide
 		Disc_max = ChebyshevNorma(r); // max |r^(s)|
 	}
 
@@ -121,10 +121,11 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	const double param_y = -k * k;
 	const double A = -2 * (1 / param_x + 1 / param_y);
 
-	matrix V, r, H;
+	matrix V, r, H, Ah;
 	V.assign(m + 1, vector<double>(n + 1));
 	r.assign(m + 1, vector<double>(n + 1));
 	H.assign(m + 1, vector<double>(n + 1));
+	Ah.assign(m + 1, vector<double>(n + 1));
 
 	SetBorders(V, h, k, a, c, n, m);
 
@@ -137,20 +138,19 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	auto start = chrono::steady_clock::now();
 	do
 	{
-		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads); // r^(s) = A v^(s) + RightSide
+		parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads); // r^(s) = A v^(s) + RightSide
 		Disc_max = ChebyshevNorma(r); // max |r^(s)|
 		if (Disc_max < BETHA) {
 			ExactSol = true;
 			break;
 		}
-		matrix Ah;
 		double betta = 0;
 		if (step_count != 0) {
-			Ah = parallelCalcAh(H, A, param_x, param_y, n, m, num_threads); // A h^(s-1)
+			parallelCalcAh(Ah, H, A, param_x, param_y, n, m, num_threads); // A h^(s-1)
 			betta = parallelScalarProduct(Ah, r, n, m, num_threads) / Ahh; // (Ah, r)
 		}
-		H = parallelCalcH(H, r, betta, n, m, num_threads); // h^(s) = betta * h^(s-1) - r^(s)
-		Ah = parallelCalcAh(H, A, param_x, param_y, n, m, num_threads); // A h^(s)
+		parallelCalcH(H, r, betta, n, m, num_threads); // h^(s) = betta * h^(s-1) - r^(s)
+		parallelCalcAh(Ah, H, A, param_x, param_y, n, m, num_threads); // A h^(s)
 		Ahh = parallelScalarProduct(Ah, H, n, m, num_threads); // (Ah, h)
 		double alpha = -parallelScalarProduct(r, H, n, m, num_threads) / Ahh; // (r, h)
 		accuracy = 0;
@@ -171,7 +171,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	auto end = chrono::steady_clock::now();
 
 	if (!ExactSol) {
-		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads); // r^(s) = A v^(s) + RightSide
+		parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads); // r^(s) = A v^(s) + RightSide
 		Disc_max = ChebyshevNorma(r); // max |r^(s)|
 	}
 

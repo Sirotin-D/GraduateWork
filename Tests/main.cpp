@@ -108,6 +108,13 @@ namespace {
 		return values;
 	}
 
+	matrix emptyField(size_t n, size_t m)
+	{
+		matrix values;
+		values.assign(m + 1, std::vector<double>(n + 1, 0.0));
+		return values;
+	}
+
 	matrix exactSolutionOnGrid(const SolverParameters& parameters)
 	{
 		matrix V;
@@ -128,7 +135,7 @@ namespace {
 		matrix V = exactSolutionOnGrid(parameters);
 		matrix r;
 		r.assign(m + 1, std::vector<double>(n + 1, 0.0));
-		calcDiscreapancy(r, V, constants.param_x, constants.param_y, constants.A,
+		calcDiscrepancy(r, V, constants.param_x, constants.param_y, constants.A,
 			parameters.a, parameters.b, parameters.c, parameters.d, n, m);
 		return ChebyshevNorma(r);
 	}
@@ -199,9 +206,11 @@ namespace {
 		matrix f = interiorField(parameters.n, parameters.m, 0.3);
 		matrix g = interiorField(parameters.n, parameters.m, 1.7);
 
-		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
+		matrix Af = emptyField(parameters.n, parameters.m);
+		calcAh(Af, f, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
-		matrix Ag = calcAh(g, constants.A, constants.param_x, constants.param_y,
+		matrix Ag = emptyField(parameters.n, parameters.m);
+		calcAh(Ag, g, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 		double left = scalarProduct(Af, g, parameters.n, parameters.m);
 		double right = scalarProduct(f, Ag, parameters.n, parameters.m);
@@ -215,7 +224,8 @@ namespace {
 		SolverParameters parameters = makeParameters(17, 23, 1e-7, 1, 1);
 		OperatorConstants constants = operatorConstants(parameters);
 		matrix f = interiorField(parameters.n, parameters.m, 0.3);
-		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
+		matrix Af = emptyField(parameters.n, parameters.m);
+		calcAh(Af, f, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 
 		double quadraticForm = scalarProduct(Af, f, parameters.n, parameters.m);
@@ -229,7 +239,8 @@ namespace {
 
 		matrix zero;
 		zero.assign(parameters.m + 1, std::vector<double>(parameters.n + 1, 0.0));
-		matrix Azero = calcAh(zero, constants.A, constants.param_x, constants.param_y,
+		matrix Azero = emptyField(parameters.n, parameters.m);
+		calcAh(Azero, zero, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 		checkClose("the quadratic form of a zero field is zero",
 			0.0, scalarProduct(Azero, zero, parameters.n, parameters.m), 0.0);
