@@ -57,24 +57,3 @@ matrix parallelCalcH(matrix& H, const matrix& r, double betta, size_t n, size_t 
 	}
 	return  H;
 }
-
-
-double parallelCalcAlpha(matrix& H, const matrix& r, double param_x, double param_y, double A, int step_count, double& Ahh, size_t n, size_t m, size_t threads) {
-	double temp = 0, betta = 0, alpha = 0;
-	matrix Ah;
-	if (step_count != 0) {
-		Ah = parallelCalcAh(H, A, param_x, param_y, n, m, threads);
-		temp = parallelCalcAhh(Ah, r, n, m, threads);
-		betta = temp / Ahh;
-	}
-
-	H = parallelCalcH(H, r, betta, n, m, threads);
-	Ahh = 0; temp = 0;
-	Ah = parallelCalcAh(H, A, param_x, param_y, n, m, threads);
-	Ahh = parallelCalcAhh(Ah, H, n, m, threads);
-	temp = parallelCalcAhh(r, H, n, m, threads);
-	alpha = -temp / Ahh;
-
-	return alpha;
-
-}

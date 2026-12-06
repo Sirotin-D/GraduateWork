@@ -141,7 +141,16 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 			ExactSol = true;
 			break;
 		}
-		alpha = parallelCalcAlpha(H, r, param_x, param_y, A, step_count, Ahh, n, m, num_threads);
+		matrix Ah;
+		double betta = 0;
+		if (step_count != 0) {
+			Ah = parallelCalcAh(H, A, param_x, param_y, n, m, num_threads);
+			betta = parallelCalcAhh(Ah, r, n, m, num_threads) / Ahh;
+		}
+		H = parallelCalcH(H, r, betta, n, m, num_threads);
+		Ah = parallelCalcAh(H, A, param_x, param_y, n, m, num_threads);
+		Ahh = parallelCalcAhh(Ah, H, n, m, num_threads);
+		alpha = -parallelCalcAhh(r, H, n, m, num_threads) / Ahh;
 		accuracy = 0;
 		for (int j = 1; j < m; j++) {
 			for (int i = 1; i < n; i++) {
