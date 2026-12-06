@@ -52,7 +52,7 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 
 	SetBorders(V, h, k, a, c, n, m);
 
-	double Ahh = 1;
+	double Ahh = 0;
 	int step_count = 0;
 	double eps_curr = 0;
 	double accuracy = 0;
@@ -69,7 +69,10 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 			ExactSol = true;
 			break;
 		}
-		double betta = calcBetta(H, r, AH, A, param_x, param_y, Ahh, n, m);
+		double betta = 0;
+		if (step_count != 0) {
+			betta = calcBetta(H, r, AH, A, param_x, param_y, Ahh, n, m);
+		}
 		H = calcH(H, r, betta, n, m);
 		double alpha = calcAlpha(H, r, AH, param_x, param_y, A, Ahh, n, m);
 		accuracy = 0;
@@ -123,7 +126,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 
 	SetBorders(V, h, k, a, c, n, m);
 
-	double alpha, Ahh = 1;
+	double alpha, Ahh = 0;
 	int step_count = 0;
 	double eps_curr = 0;
 	double accuracy = 0;
