@@ -76,6 +76,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\GraduateWork\core\Algorithm.cpp" />
+    <ClCompile Include="..\GraduateWork\core\GeneralFunctions.cpp" />
+    <ClCompile Include="..\GraduateWork\core\SerialAlgorithm.cpp" />
+    <ClCompile Include="..\GraduateWork\core\ParallelAlgorithm.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

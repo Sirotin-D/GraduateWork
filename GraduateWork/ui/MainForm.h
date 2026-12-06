@@ -1,5 +1,6 @@
 ﻿#pragma once
-#include "Solver.h"
+#include "SerialAlgorithm.h"
+#include "ParallelAlgorithm.h"
 #include "PlotLauncher.h"
 #include "FormProgressSink.h"
 #include "NumberFormat.h"
