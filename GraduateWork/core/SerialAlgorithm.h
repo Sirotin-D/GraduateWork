@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "GeneralFunctions.h"
+#include "Algorithm.h"
 
 
 
@@ -70,3 +70,34 @@ double updateSolution(matrix& V, const matrix& H, double alpha, size_t n, size_t
 	}
 	return accuracy;
 }
+
+
+class SerialAlgorithm : public Algorithm {
+public:
+	using Algorithm::Algorithm;
+
+protected:
+	void CalcDiscrepancy(matrix& r, const matrix& V) override {
+		calcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
+	}
+
+	double ChebyshevNorm(const matrix& values) override {
+		return ChebyshevNorma(values);
+	}
+
+	void CalcAh(matrix& Ah, const matrix& H) override {
+		calcAh(Ah, H, A, param_x, param_y, n, m);
+	}
+
+	double ScalarProduct(const matrix& first, const matrix& second) override {
+		return scalarProduct(first, second, n, m);
+	}
+
+	void CalcH(matrix& H, const matrix& r, double betta) override {
+		calcH(H, r, betta, n, m);
+	}
+
+	double UpdateSolution(matrix& V, const matrix& H, double alpha) override {
+		return updateSolution(V, H, alpha, n, m);
+	}
+};

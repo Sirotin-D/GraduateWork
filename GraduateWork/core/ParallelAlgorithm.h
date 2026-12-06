@@ -1,5 +1,5 @@
 #pragma once
-#include "GeneralFunctions.h"
+#include "Algorithm.h"
 
 
 void parallelCalcDiscrepancy(matrix& r, const matrix& V, double param_x, double param_y, double A, int a, int b, int c, int d, size_t n, size_t m, size_t threads) {
@@ -93,3 +93,38 @@ double parallelUpdateSolution(matrix& V, const matrix& H, double alpha, size_t n
 	}
 	return accuracy;
 }
+
+
+class ParallelAlgorithm : public Algorithm {
+public:
+	explicit ParallelAlgorithm(const SolverParameters& parameters)
+		: Algorithm(parameters), threads(parameters.threads) {
+	}
+
+protected:
+	void CalcDiscrepancy(matrix& r, const matrix& V) override {
+		parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, threads);
+	}
+
+	double ChebyshevNorm(const matrix& values) override {
+		return parallelChebyshevNorma(values, threads);
+	}
+
+	void CalcAh(matrix& Ah, const matrix& H) override {
+		parallelCalcAh(Ah, H, A, param_x, param_y, n, m, threads);
+	}
+
+	double ScalarProduct(const matrix& first, const matrix& second) override {
+		return parallelScalarProduct(first, second, n, m, threads);
+	}
+
+	void CalcH(matrix& H, const matrix& r, double betta) override {
+		parallelCalcH(H, r, betta, n, m, threads);
+	}
+
+	double UpdateSolution(matrix& V, const matrix& H, double alpha) override {
+		return parallelUpdateSolution(V, H, alpha, n, m, threads);
+	}
+
+	size_t threads;
+};

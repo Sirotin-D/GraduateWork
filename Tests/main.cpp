@@ -291,7 +291,7 @@ namespace {
 		checkClose("interior nodes start at zero", 0.0, V[3][3], 0.0);
 	}
 
-	void testChebyshevNormaTakesTheLargestAbsoluteValue()
+	void testChebyshevNormTakesTheLargestAbsoluteValue()
 	{
 		matrix values = { { 1.0, -4.5, 2.0 }, { 0.0, 3.0, -2.5 } };
 		checkClose("the Chebyshev norm is the largest absolute value",
@@ -510,7 +510,7 @@ int main()
 	testTheResidualOfTheExactSolutionIsSecondOrder();
 	testTheSolverErrorIsSecondOrder();
 	testBordersComeFromTheBoundaryFunctions();
-	testChebyshevNormaTakesTheLargestAbsoluteValue();
+	testChebyshevNormTakesTheLargestAbsoluteValue();
 	testErrorIsTheLargestDeviationFromTheExactSolution();
 	testSlaeAccuracyScalesTheResidualNorm();
 	testTheSolverReachesTheRequestedAccuracy();

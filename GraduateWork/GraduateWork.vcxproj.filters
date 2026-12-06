@@ -17,6 +17,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="core\Algorithm.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="core\GeneralFunctions.h">
       <Filter>Core</Filter>
     </ClInclude>
