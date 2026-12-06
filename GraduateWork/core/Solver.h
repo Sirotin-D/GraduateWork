@@ -2,7 +2,6 @@
 
 #include <vector>
 #include <cmath>
-#include <omp.h>
 #include <chrono>
 #include <utility>
 
@@ -61,7 +60,7 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 	double Disc_max = 0;
 	bool ExactSol = false;
 
-	auto start = chrono::high_resolution_clock::now();
+	auto start = chrono::steady_clock::now();
 	do
 	{
 		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
@@ -88,7 +87,7 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 		step_count++;
 		progress.Report(step_count);
 	} while ((accuracy > parameters.eps) && (step_count < parameters.maxSteps));
-	auto end = chrono::high_resolution_clock::now();
+	auto end = chrono::steady_clock::now();
 
 	if (!ExactSol) {
 		r = calcDiscreapancy(r, V, param_x, param_y, A, a, b, c, d, n, m);
@@ -132,7 +131,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	double v_old;
 	bool ExactSol = false;
 
-	double parallelruntime = omp_get_wtime();
+	auto start = chrono::steady_clock::now();
 	do
 	{
 		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads);
@@ -166,7 +165,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 		step_count++;
 		progress.Report(step_count);
 	} while ((accuracy > parameters.eps) && (step_count < parameters.maxSteps));
-	parallelruntime = omp_get_wtime() - parallelruntime;
+	auto end = chrono::steady_clock::now();
 
 	if (!ExactSol) {
 		r = parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads);
@@ -180,7 +179,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	result.discMax = Disc_max;
 	result.error = calcError(result.V, h, k, a, c);
 	result.slaeAccuracy = getSLAEAccuracySolution(Disc_max, h, k, n, m);
-	result.runtime = parallelruntime;
+	result.runtime = chrono::duration<double>(end - start).count();
 	result.exactSolution = ExactSol;
 	return result;
 }
