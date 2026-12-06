@@ -77,10 +77,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="core\Algorithm.cpp" />
-    <ClCompile Include="core\GeneralFunctions.cpp" />
-    <ClCompile Include="core\SerialAlgorithm.cpp" />
-    <ClCompile Include="core\ParallelAlgorithm.cpp" />
+    <ClCompile Include="core\Algorithm.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+    <ClCompile Include="core\GeneralFunctions.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+    <ClCompile Include="core\SerialAlgorithm.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+    <ClCompile Include="core\ParallelAlgorithm.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
     <ClCompile Include="ui\MainForm.cpp" />
   </ItemGroup>
   <ItemGroup>
