@@ -203,8 +203,8 @@ namespace {
 			parameters.n, parameters.m);
 		matrix Ag = calcAh(g, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
-		double left = calcAhh(Af, g, parameters.n, parameters.m);
-		double right = calcAhh(f, Ag, parameters.n, parameters.m);
+		double left = scalarProduct(Af, g, parameters.n, parameters.m);
+		double right = scalarProduct(f, Ag, parameters.n, parameters.m);
 
 		check("the difference operator is symmetric",
 			std::abs(left - right) <= 1e-9 * std::abs(left), describe(left, right));
@@ -218,8 +218,8 @@ namespace {
 		matrix Af = calcAh(f, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 
-		double quadraticForm = calcAhh(Af, f, parameters.n, parameters.m);
-		double squaredNorm = calcAhh(f, f, parameters.n, parameters.m);
+		double quadraticForm = scalarProduct(Af, f, parameters.n, parameters.m);
+		double squaredNorm = scalarProduct(f, f, parameters.n, parameters.m);
 		double lambdaMin = getLambdaMin(parameters.h(), parameters.k(), parameters.n, parameters.m);
 
 		check("the quadratic form is positive", quadraticForm > 0.0, describe(0.0, quadraticForm));
@@ -232,7 +232,7 @@ namespace {
 		matrix Azero = calcAh(zero, constants.A, constants.param_x, constants.param_y,
 			parameters.n, parameters.m);
 		checkClose("the quadratic form of a zero field is zero",
-			0.0, calcAhh(Azero, zero, parameters.n, parameters.m), 0.0);
+			0.0, scalarProduct(Azero, zero, parameters.n, parameters.m), 0.0);
 	}
 
 	void testTheResidualOfTheExactSolutionIsSecondOrder()

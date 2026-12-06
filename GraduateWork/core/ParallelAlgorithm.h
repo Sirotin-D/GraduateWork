@@ -33,14 +33,14 @@ matrix parallelCalcAh(const matrix& H, double A, double param_x, double param_y,
 }
 
 
-double parallelCalcAhh(const matrix& Ah, const matrix& r, size_t n, size_t m, size_t threads) {
+double parallelScalarProduct(const matrix& a, const matrix& b, size_t n, size_t m, size_t threads) {
 	double temp = 0;
 	int i, j;
 	omp_set_num_threads(threads);
-#pragma omp parallel for shared(Ah, r) private(i) reduction(+:temp) schedule(static)
+#pragma omp parallel for shared(a, b) private(i) reduction(+:temp) schedule(static)
 	for (j = 1; j < m; j++) {
 		for (i = 1; i < n; i++) {
-			temp += Ah[j][i] * r[j][i];// (Ah,h)
+			temp += a[j][i] * b[j][i];
 		}
 	}
 	return temp;

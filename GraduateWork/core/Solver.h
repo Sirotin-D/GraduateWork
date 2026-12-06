@@ -147,12 +147,12 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 		double betta = 0;
 		if (step_count != 0) {
 			Ah = parallelCalcAh(H, A, param_x, param_y, n, m, num_threads);
-			betta = parallelCalcAhh(Ah, r, n, m, num_threads) / Ahh;
+			betta = parallelScalarProduct(Ah, r, n, m, num_threads) / Ahh; // (Ah, r)
 		}
 		H = parallelCalcH(H, r, betta, n, m, num_threads);
 		Ah = parallelCalcAh(H, A, param_x, param_y, n, m, num_threads);
-		Ahh = parallelCalcAhh(Ah, H, n, m, num_threads);
-		alpha = -parallelCalcAhh(r, H, n, m, num_threads) / Ahh;
+		Ahh = parallelScalarProduct(Ah, H, n, m, num_threads); // (Ah, h)
+		alpha = -parallelScalarProduct(r, H, n, m, num_threads) / Ahh; // (r, h)
 		accuracy = 0;
 		for (int j = 1; j < m; j++) {
 			for (int i = 1; i < n; i++) {

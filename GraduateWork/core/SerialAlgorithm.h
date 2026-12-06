@@ -27,11 +27,11 @@ matrix calcAh(const matrix& H, double A, double param_x, double param_y, size_t 
 	return Ah;
 }
 
-double calcAhh(const matrix& Ah, const matrix& r, size_t n, size_t m) {
+double scalarProduct(const matrix& a, const matrix& b, size_t n, size_t m) {
 	double temp = 0;
 	for (int j = 1; j < m; j++) {
 		for (int i = 1; i < n; i++) {
-			temp += Ah[j][i] * r[j][i];// (Ah,h)
+			temp += a[j][i] * b[j][i];
 		}
 	}
 	return temp;
@@ -51,7 +51,7 @@ double calcBetta(const matrix& H, const matrix& r, matrix& AH, double A, double 
 
 
 	AH = calcAh(H, A, param_x, param_y, n, m);
-	double temp = calcAhh(AH, r, n, m);
+	double temp = scalarProduct(AH, r, n, m); // (Ah, r)
 	return temp / Ahh;
 }
 
@@ -61,10 +61,10 @@ double calcAlpha(const matrix& H, const matrix& r, matrix& Ah, double param_x, d
 
 	Ah = calcAh(H, A, param_x, param_y, n, m);
 
-	Ahh = calcAhh(Ah, H, n, m);
+	Ahh = scalarProduct(Ah, H, n, m); // (Ah, h)
 
 
-	double temp = calcAhh(r, H, n, m);
+	double temp = scalarProduct(r, H, n, m); // (r, h)
 	return -temp / Ahh;
 
 
