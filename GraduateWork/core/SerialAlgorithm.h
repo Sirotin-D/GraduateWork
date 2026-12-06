@@ -47,27 +47,5 @@ matrix calcH(matrix& H, const matrix& r, double betta, size_t n, size_t m) {
 	return  H;
 }
 
-double calcBetta(const matrix& H, const matrix& r, matrix& AH, double A, double param_x, double param_y, double& Ahh, size_t n, size_t m) {
-
-
-	AH = calcAh(H, A, param_x, param_y, n, m);
-	double temp = scalarProduct(AH, r, n, m); // (Ah, r)
-	return temp / Ahh;
-}
-
-double calcAlpha(const matrix& H, const matrix& r, matrix& Ah, double param_x, double param_y, double A, double& Ahh, size_t n, size_t m) {
-
-	//Третий этап
-
-	Ah = calcAh(H, A, param_x, param_y, n, m);
-
-	Ahh = scalarProduct(Ah, H, n, m); // (Ah, h)
-
-
-	double temp = scalarProduct(r, H, n, m); // (r, h)
-	return -temp / Ahh;
-
-
-}
 
 
