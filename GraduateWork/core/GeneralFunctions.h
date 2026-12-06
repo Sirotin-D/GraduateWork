@@ -46,19 +46,6 @@ double RightSide(double _x, double _y)
 }
 
 
-double ChebyshevNorma(const matrix& matr) {
-	double max = 0;
-	for (int j = 0; j < matr.size(); j++) {
-		for (int i = 0; i < matr[0].size(); i++) {
-			if (abs(matr[j][i]) > max) {
-				max = abs(matr[j][i]);
-			}
-		}
-	}
-	return max;
-}
-
-
 void SetBorders(matrix& V, double h, double k, int a, int c, size_t n, size_t m) {
 
 

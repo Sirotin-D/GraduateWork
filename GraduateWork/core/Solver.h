@@ -76,17 +76,7 @@ inline SolverResult SolveSerial(const SolverParameters& parameters, ProgressSink
 		calcAh(Ah, H, A, param_x, param_y, n, m); // A h^(s)
 		Ahh = scalarProduct(Ah, H, n, m); // (Ah, h)
 		double alpha = -scalarProduct(r, H, n, m) / Ahh; // (r, h)
-		accuracy = 0;
-		for (int j = 1; j < m; j++) {
-			for (int i = 1; i < n; i++) {
-				double v_old = V[j][i];
-				V[j][i] = v_old + alpha * H[j][i]; // v^(s+1) = v^(s) + alpha * h^(s)
-				double eps_curr = abs(V[j][i] - v_old);
-				if (eps_curr > accuracy) {
-					accuracy = eps_curr;
-				}
-			}
-		}
+		accuracy = updateSolution(V, H, alpha, n, m); // v^(s+1) = v^(s) + alpha * h^(s)
 
 		step_count++;
 		progress.Report(step_count);
@@ -138,7 +128,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 	do
 	{
 		parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads); // r^(s) = A v^(s) + RightSide
-		Disc_max = ChebyshevNorma(r); // max |r^(s)|
+		Disc_max = parallelChebyshevNorma(r, num_threads); // max |r^(s)|
 		if (Disc_max < BETHA) {
 			ExactSol = true;
 			break;
@@ -151,17 +141,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 		parallelCalcAh(Ah, H, A, param_x, param_y, n, m, num_threads); // A h^(s)
 		Ahh = parallelScalarProduct(Ah, H, n, m, num_threads); // (Ah, h)
 		double alpha = -parallelScalarProduct(r, H, n, m, num_threads) / Ahh; // (r, h)
-		accuracy = 0;
-		for (int j = 1; j < m; j++) {
-			for (int i = 1; i < n; i++) {
-				double v_old = V[j][i];
-				V[j][i] = v_old + alpha * H[j][i]; // v^(s+1) = v^(s) + alpha * h^(s)
-				double eps_curr = abs(V[j][i] - v_old);
-				if (eps_curr > accuracy) {
-					accuracy = eps_curr;
-				}
-			}
-		}
+		accuracy = parallelUpdateSolution(V, H, alpha, n, m, num_threads); // v^(s+1) = v^(s) + alpha * h^(s)
 
 		step_count++;
 		progress.Report(step_count);
@@ -170,7 +150,7 @@ inline SolverResult SolveParallel(const SolverParameters& parameters, ProgressSi
 
 	if (!ExactSol) {
 		parallelCalcDiscrepancy(r, V, param_x, param_y, A, a, b, c, d, n, m, num_threads); // r^(s) = A v^(s) + RightSide
-		Disc_max = ChebyshevNorma(r); // max |r^(s)|
+		Disc_max = parallelChebyshevNorma(r, num_threads); // max |r^(s)|
 	}
 
 	SolverResult result;

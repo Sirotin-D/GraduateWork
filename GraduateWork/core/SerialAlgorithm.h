@@ -15,6 +15,19 @@ void calcDiscrepancy(matrix& r, const matrix& V, double param_x, double param_y,
 }
 
 
+double ChebyshevNorma(const matrix& matr) {
+	double max = 0;
+	for (int j = 0; j < matr.size(); j++) {
+		for (int i = 0; i < matr[0].size(); i++) {
+			if (abs(matr[j][i]) > max) {
+				max = abs(matr[j][i]);
+			}
+		}
+	}
+	return max;
+}
+
+
 void calcAh(matrix& Ah, const matrix& H, double A, double param_x, double param_y, size_t n, size_t m) {
 	for (int j = 1; j < m; j++) {
 		for (int i = 1; i < n; i++) {
@@ -43,4 +56,17 @@ void calcH(matrix& H, const matrix& r, double betta, size_t n, size_t m) {
 }
 
 
-
+double updateSolution(matrix& V, const matrix& H, double alpha, size_t n, size_t m) {
+	double accuracy = 0;
+	for (int j = 1; j < m; j++) {
+		for (int i = 1; i < n; i++) {
+			double v_old = V[j][i];
+			V[j][i] = v_old + alpha * H[j][i]; // v^(s+1) = v^(s) + alpha * h^(s)
+			double eps_curr = abs(V[j][i] - v_old);
+			if (eps_curr > accuracy) {
+				accuracy = eps_curr;
+			}
+		}
+	}
+	return accuracy;
+}
