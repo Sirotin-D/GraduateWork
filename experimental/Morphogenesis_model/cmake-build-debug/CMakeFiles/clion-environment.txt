@@ -1,0 +1,5 @@
+ToolSet: 14.0 w64 (local)@A:\JetBrainsApps\CLion\bin\mingw
+Ninja: 1.13.2@A:\JetBrainsApps\CLion\bin\ninja\win\x64\ninja.exe
+Options: 
+
+Options:-DCMAKE_MAKE_PROGRAM=A:/JetBrainsApps/CLion/bin/ninja/win/x64/ninja.exe

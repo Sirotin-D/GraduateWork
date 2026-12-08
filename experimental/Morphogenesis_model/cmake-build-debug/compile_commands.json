@@ -1,0 +1,14 @@
+[
+{
+  "directory": "B:/Projects/Morphogenesis_model/cmake-build-debug",
+  "command": "A:\\JetBrainsApps\\CLion\\bin\\mingw\\bin\\c++.exe -g -std=gnu++20 -fdiagnostics-color=always -o CMakeFiles\\untitled.dir\\Sources\\main.cpp.obj -c B:\\Projects\\Morphogenesis_model\\Sources\\main.cpp",
+  "file": "B:/Projects/Morphogenesis_model/Sources/main.cpp",
+  "output": "B:/Projects/Morphogenesis_model/cmake-build-debug/CMakeFiles/untitled.dir/Sources/main.cpp.obj"
+},
+{
+  "directory": "B:/Projects/Morphogenesis_model/cmake-build-debug",
+  "command": "A:\\JetBrainsApps\\CLion\\bin\\mingw\\bin\\c++.exe -g -std=gnu++20 -fdiagnostics-color=always -o CMakeFiles\\untitled.dir\\Sources\\ApproximationSolution.cpp.obj -c B:\\Projects\\Morphogenesis_model\\Sources\\ApproximationSolution.cpp",
+  "file": "B:/Projects/Morphogenesis_model/Sources/ApproximationSolution.cpp",
+  "output": "B:/Projects/Morphogenesis_model/cmake-build-debug/CMakeFiles/untitled.dir/Sources/ApproximationSolution.cpp.obj"
+}
+]

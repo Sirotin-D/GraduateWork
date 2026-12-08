@@ -1,0 +1,7 @@
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/LU.dir
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/BiCG_Michael.dir
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/BiCGOleg.dir
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/ProdBiCG.dir
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/BiCGTest.dir
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/edit_cache.dir
+C:/Users/Дмитрий/CLionProjects/Numerics/cmake-build-debug/CMakeFiles/rebuild_cache.dir
